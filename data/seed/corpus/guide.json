@@ -1,0 +1,37 @@
+[
+  [
+    "Harga FOB",
+    "harga ongkos kemasan biaya margin kurs usd fob",
+    "Di Kesiapan & FOB, masukkan biaya produk, kemasan, biaya sampai muat kapal, jumlah unit, margin dan kurs. Periksa estimasi sebelum memakai harga pada penawaran."
+  ],
+  [
+    "Kode HS",
+    "kode hs klasifikasi digit",
+    "Masukkan enam digit pada profil. Kecocokan enam digit mendapat 30 poin. Jika hanya empat digit pertama sama, nilainya 18. Aplikasi tidak menetapkan klasifikasi resmi."
+  ],
+  [
+    "Kapasitas",
+    "volume minimum moq kapasitas unit jumlah",
+    "Bandingkan kapasitas bulanan dengan jumlah minimum dari pembeli. Bila satuan berbeda, samakan satuan sebelum menilai harga dan kapasitas."
+  ],
+  [
+    "Penawaran",
+    "penawaran kirim balasan pembeli sampel revisi",
+    "Pilih akun pembeli di menu Pembeli. Periksa jumlah, harga, pelabuhan dan pesan, lalu kirim. Pantau permintaan sampel atau revisi di Penawaran."
+  ],
+  [
+    "Sertifikasi",
+    "sertifikat sertifikasi syarat kelengkapan",
+    "Isi nama sertifikat dipisahkan koma. Poin mengikuti bagian dari daftar pembeli yang terpenuhi. Dokumen dan persyaratan perlu dikonfirmasi ke pembeli dan instansi tujuan."
+  ],
+  [
+    "Dokumen",
+    "dokumen pdf invoice spesifikasi faktur cetak",
+    "Di Dokumen, pilih Spec sheet atau Proforma invoice. Isi penerima dan jumlah untuk draf faktur. Pilih Cetak / Simpan PDF, lalu pilih Simpan sebagai PDF pada dialog cetak."
+  ],
+  [
+    "Kesiapan",
+    "skor kesiapan periksa profil",
+    "Centang langkah yang selesai di Kesiapan & FOB. Persentase adalah jumlah centang dibagi jumlah langkah di sektormu. Ringkasan menampilkan langkah yang tersisa."
+  ]
+]

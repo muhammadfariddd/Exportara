@@ -1,0 +1,50 @@
+[
+  {
+    "id": "food",
+    "name_id": "Makanan & Minuman Olahan (F&B)",
+    "label_id": "Makanan & minuman",
+    "image": "/images/sectors/food.webp"
+  },
+  {
+    "id": "agriculture",
+    "name_id": "Kopi, Teh & Rempah / Tani Olahan",
+    "label_id": "Kopi, teh & rempah",
+    "image": "/images/sectors/agriculture.webp"
+  },
+  {
+    "id": "furniture",
+    "name_id": "Furnitur & Kerajinan Kayu / Rotan",
+    "label_id": "Furnitur & rotan",
+    "image": "/images/sectors/furniture.webp"
+  },
+  {
+    "id": "textiles",
+    "name_id": "Tekstil, Batik, Fashion & Alas Kaki",
+    "label_id": "Tekstil & mode",
+    "image": "/images/sectors/textiles.webp"
+  },
+  {
+    "id": "crafts",
+    "name_id": "Kriya Non-Kayu & Dekorasi Rumah",
+    "label_id": "Kriya & dekorasi",
+    "image": "/images/sectors/crafts.webp"
+  },
+  {
+    "id": "personal-care",
+    "name_id": "Kosmetik, Herbal & Perawatan Tubuh",
+    "label_id": "Kosmetik & herbal",
+    "image": "/images/sectors/personal-care.webp"
+  },
+  {
+    "id": "seafood",
+    "name_id": "Olahan Laut & Perikanan Kering",
+    "label_id": "Olahan laut",
+    "image": "/images/sectors/seafood.webp"
+  },
+  {
+    "id": "other",
+    "name_id": "Produk Fisik Lainnya (Mode Umum)",
+    "label_id": "Produk lainnya",
+    "image": "/images/sectors/other.webp"
+  }
+]

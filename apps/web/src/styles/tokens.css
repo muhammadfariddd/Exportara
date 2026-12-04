@@ -1,0 +1,18 @@
+:root {
+  --navy: #16324f;
+  --navy-deep: #091c2d;
+  --blue-light: #d7e6ee;
+  --yellow: #ffc16b;
+  --paper: #faf9f5;
+  --white: #ffffff;
+  --text-muted: #485e6b;
+  --border: #cbd6e0;
+
+  --background: var(--paper);
+  --foreground: var(--navy);
+  --action-bg: var(--yellow);
+  --action-text: var(--navy);
+  --action-border: var(--navy);
+  --progress-on-dark: var(--yellow);
+  --progress-on-light: var(--navy);
+}

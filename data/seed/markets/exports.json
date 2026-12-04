@@ -1,0 +1,234 @@
+[
+  {
+    "code": "090111",
+    "description": "Coffee; not roasted or decaffeinated",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=090111&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "USA",
+        "usd": 307409944.592
+      },
+      {
+        "name": "Egypt",
+        "usd": 142515513.19
+      },
+      {
+        "name": "Malaysia",
+        "usd": 122017759.351
+      },
+      {
+        "name": "Belgium",
+        "usd": 115714746.577
+      },
+      {
+        "name": "Russian Federation",
+        "usd": 104688125.706
+      }
+    ]
+  },
+  {
+    "code": "200899",
+    "description": "Fruit, nuts and other edible parts of plants; prepared or preserved, whether or not containing added sugar, other sweetening matter or spirit, n.e.c. in heading no. 2008",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=200899&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "Japan",
+        "usd": 10549261.539
+      },
+      {
+        "name": "Rep. of Korea",
+        "usd": 8267009.967
+      },
+      {
+        "name": "Singapore",
+        "usd": 1643292.402
+      },
+      {
+        "name": "USA",
+        "usd": 1170471.37
+      },
+      {
+        "name": "Malaysia",
+        "usd": 710814.812
+      }
+    ]
+  },
+  {
+    "code": "940169",
+    "description": "Seats; with wooden frames, not upholstered, (excluding medical, surgical, dental, veterinary or barber furniture)",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=940169&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "USA",
+        "usd": 220056512.592
+      },
+      {
+        "name": "Netherlands",
+        "usd": 19294365.267
+      },
+      {
+        "name": "Germany",
+        "usd": 19003267.496
+      },
+      {
+        "name": "Belgium",
+        "usd": 15434583.416
+      },
+      {
+        "name": "Australia",
+        "usd": 13962391.528
+      }
+    ]
+  },
+  {
+    "code": "520852",
+    "description": "Fabrics, woven; containing 85% or more by weight of cotton, printed, plain weave, weighing more than 100g/m2 but not more than 200g/m2",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=520852&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "USA",
+        "usd": 12963429.899
+      },
+      {
+        "name": "Viet Nam",
+        "usd": 599691.025
+      },
+      {
+        "name": "Bangladesh",
+        "usd": 555819.51
+      },
+      {
+        "name": "Myanmar",
+        "usd": 555247.91
+      },
+      {
+        "name": "Malaysia",
+        "usd": 554481.574
+      }
+    ]
+  },
+  {
+    "code": "691200",
+    "description": "Ceramic tableware, kitchenware, other household articles and toilet articles; other than of porcelain or china",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=691200&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "Germany",
+        "usd": 1849449.098
+      },
+      {
+        "name": "France",
+        "usd": 1847707.071
+      },
+      {
+        "name": "USA",
+        "usd": 1426418.053
+      },
+      {
+        "name": "Netherlands",
+        "usd": 991484.759
+      },
+      {
+        "name": "United Kingdom",
+        "usd": 891517.552
+      }
+    ]
+  },
+  {
+    "code": "330129",
+    "description": "Oils, essential; n.e.c. in heading no. 3301 (terpeneless or not), including concretes and absolutes",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=330129&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "India",
+        "usd": 37150756.269
+      },
+      {
+        "name": "USA",
+        "usd": 33692641.424
+      },
+      {
+        "name": "Netherlands",
+        "usd": 23343214.66
+      },
+      {
+        "name": "France",
+        "usd": 21975926.985
+      },
+      {
+        "name": "Spain",
+        "usd": 19981215.488
+      }
+    ]
+  },
+  {
+    "code": "121221",
+    "description": "Seaweeds and other algae; fit for human consumption, fresh, chilled, frozen or dried, whether or not ground",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=121221&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "China",
+        "usd": 160390056.874
+      },
+      {
+        "name": "Viet Nam",
+        "usd": 5232142.026
+      },
+      {
+        "name": "Rep. of Korea",
+        "usd": 5094211.07
+      },
+      {
+        "name": "Philippines",
+        "usd": 3644750.446
+      },
+      {
+        "name": "USA",
+        "usd": 2579997.0
+      }
+    ]
+  },
+  {
+    "code": "482010",
+    "description": "Paper and paperboard; registers, account books, note books, order books, receipt books, letter pads, memorandum pads, diaries and similar articles",
+    "year": 2024,
+    "source": "https://comtradeapi.un.org/public/v1/preview/C/A/HS?period=2024&reporterCode=360&cmdCode=482010&flowCode=X&partner2Code=0&customsCode=C00&motCode=0&includeDesc=true",
+    "checked": "2026-12-03",
+    "partners": [
+      {
+        "name": "Japan",
+        "usd": 7414052.237
+      },
+      {
+        "name": "USA",
+        "usd": 7113604.929
+      },
+      {
+        "name": "Saudi Arabia",
+        "usd": 4225774.09
+      },
+      {
+        "name": "Philippines",
+        "usd": 2399019.255
+      },
+      {
+        "name": "Rep. of Korea",
+        "usd": 1518659.53
+      }
+    ]
+  }
+]
