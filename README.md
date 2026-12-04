@@ -6,7 +6,6 @@ Aplikasi lokal dua peran berbasis Next.js, TypeScript, dan Tailwind CSS. Panduan
 
 1. Siapkan Node.js 24 beserta npm. Instalasi dependensi pertama membutuhkan internet.
 2. Jika folder `exportara` lama berisi perubahan, simpan salinannya terlebih dahulu. Ekstrak ZIP di direktori induk `EXPORTARA_Project`. Pastikan `MULAI.cmd` dan `package.json` berada langsung di dalam `exportara`.
-3. Klik dua kali `MULAI.cmd`, lalu buka alamat Local yang muncul. Alamat biasanya `http://127.0.0.1:3000`. Biarkan jendela terminal terbuka. Tekan Ctrl+C untuk selesai.
 
 Dari PowerShell di folder `exportara`, perintah setara adalah `npm.cmd ci` dan `npm.cmd run dev`. Jalankan `npm.cmd ci` ulang jika mengganti versi kode atau menggunakan folder dengan dependensi lama. Untuk build lokal jalankan `npm.cmd run build` lalu `npm.cmd start`. Untuk tes jalankan `npm.cmd test`.
 
