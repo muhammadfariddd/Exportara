@@ -1,13 +1,52 @@
 # EXPORTARA
 
-Aplikasi lokal dua peran berbasis Next.js, TypeScript, dan Tailwind CSS. Panduan desain V6 ada di [docs/design/README.md](docs/design/README.md). Halaman utama mendukung ID/EN. Ruang kerja UMKM memakai bahasa Indonesia, portal Buyer memakai bahasa Inggris.
+Exportara membantu UMKM Indonesia memeriksa kesiapan ekspor, menghitung harga FOB, mencari pembeli, dan mengirim penawaran. Pembeli internasional dapat menyampaikan kebutuhan produk, membandingkan pemasok, dan membalas penawaran.
 
-## Menjalankan di Windows
+Aplikasi ini dibangun dengan Next.js, TypeScript, dan Tailwind CSS. Beranda dan halaman Tentang tersedia dalam bahasa Indonesia dan Inggris. Ruang kerja UMKM menggunakan bahasa Indonesia, sedangkan portal pembeli menggunakan bahasa Inggris.
 
-1. Siapkan Node.js 24 beserta npm. Instalasi dependensi pertama membutuhkan internet.
-2. Jika folder `exportara` lama berisi perubahan, simpan salinannya terlebih dahulu. Ekstrak ZIP di direktori induk `EXPORTARA_Project`. Pastikan `MULAI.cmd` dan `package.json` berada langsung di dalam `exportara`.
+## Menjalankan proyek secara lokal
 
-Dari PowerShell di folder `exportara`, perintah setara adalah `npm.cmd ci` dan `npm.cmd run dev`. Jalankan `npm.cmd ci` ulang jika mengganti versi kode atau menggunakan folder dengan dependensi lama. Untuk build lokal jalankan `npm.cmd run build` lalu `npm.cmd start`. Untuk tes jalankan `npm.cmd test`.
+### Persyaratan
+
+- Git
+- Node.js 24 atau lebih baru beserta npm. Versi 24.x disarankan.
+- Koneksi internet untuk mengunduh dependensi.
+
+SQLite digunakan secara otomatis. PostgreSQL dan Ollama bersifat opsional.
+
+### Instalasi
+
+Untuk menyiapkan salinan baru, jalankan di Git Bash atau terminal:
+
+```bash
+git clone https://github.com/muhammadfariddd/Exportara.git
+cd Exportara
+node -v
+```
+
+Jika proyek sudah tersedia di komputer, buka folder yang berisi `package.json` dan `package-lock.json`, lalu periksa versi Node.js dengan `node -v`.
+
+Setelah memastikan versi Node.js sesuai, jalankan:
+
+```bash
+npm ci
+npm run dev
+```
+
+Buka alamat yang ditampilkan di terminal, biasanya http://127.0.0.1:3000. Tekan `Ctrl+C` untuk menghentikan server.
+
+Jalankan kembali `npm ci` setelah menarik perubahan yang memperbarui `package-lock.json`.
+
+### Perintah proyek
+
+Jalankan semua perintah dari folder utama repositori.
+
+| Perintah | Kegunaan |
+|---|---|
+| `npm run dev` | Menjalankan server pengembangan |
+| `npm test` | Menjalankan tes paket `matching` |
+| `npm run build` | Membuat build produksi |
+| `npm start` | Menjalankan hasil build secara lokal |
 
 ## Mencoba kedua peran
 
