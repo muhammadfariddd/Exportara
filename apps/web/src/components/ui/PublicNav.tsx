@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, Menu, X, LogIn } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { House, Info, BookOpen, Images, Menu, X, LogIn } from "lucide-react";
 
 export function useLanguage() {
   const [en, setEn] = useState(false);
@@ -24,26 +25,19 @@ export function useLanguage() {
 export default function PublicNav({
   en,
   changeLang,
-  about = false,
 }: {
   en: boolean;
   changeLang: (en: boolean) => void;
-  about?: boolean;
 }) {
   const [expanded, setExpanded] = useState(false);
   const header = useRef<HTMLElement>(null);
   const toggle = useRef<HTMLButtonElement>(null);
-  const home = about ? "/" : "";
+  const pathname = usePathname();
   const links = [
-    [home + "#top", en ? "Home" : "Beranda"],
-    [about ? "#top" : "/tentang", en ? "About Exportara" : "Tentang Exportara"],
-    [home + "#steps", en ? "Export steps" : "Langkah ekspor"],
-    [home + "#sectors", en ? "Product sectors" : "Sektor produk"],
-    [home + "#faq", en ? "FAQ" : "Pertanyaan umum"],
-    [
-      (about ? "" : "/tentang") + "#filosofi-logo",
-      en ? "Our logo" : "Makna logo",
-    ],
+    { href: "/", label: en ? "Home" : "Beranda", Icon: House },
+    { href: "/tentang", label: en ? "About Exportara" : "Tentang Exportara", Icon: Info },
+    { href: "/panduan", label: en ? "Export guide" : "Panduan ekspor", Icon: BookOpen },
+    { href: "/galeri", label: en ? "Gallery" : "Galeri", Icon: Images },
   ];
   useEffect(() => {
     if (!expanded) return;
@@ -82,15 +76,16 @@ export default function PublicNav({
         </button>
       </nav>
       <div hidden={!expanded} id="site-links" className="navpanel">
-        {links.map(([href, label]) => (
+        {links.map(({ href, label, Icon }) => (
           <a
-            key={label}
+            key={href}
+            aria-current={pathname === href ? "page" : pathname.startsWith(href + "/") ? "location" : undefined}
             className="navlink"
             href={href}
             onClick={() => setExpanded(false)}
           >
+            <Icon aria-hidden="true" />
             {label}
-            <ArrowUpRight />
           </a>
         ))}
         <div

@@ -4,14 +4,19 @@ import {
   ArrowUpRight,
   ArrowRight,
   ArrowLeft,
-  ArrowUp,
   ArrowDown,
   Plus,
   Minus,
 } from "lucide-react";
 import Brand from "@/components/ui/Brand";
 import PublicNav, { useLanguage } from "@/components/ui/PublicNav";
+import SiteFooter from "@/components/ui/SiteFooter";
 import { sectors, english } from "@/model";
+
+import { exportSteps } from "@/exportSteps";
+import ExportGallery from "@/components/ExportGallery";
+import LandingGlass from "@/components/LandingGlass";
+import "./landing-glass.css";
 
 const stages = ["coffee", "batik", "ceramics"];
 const desktop = "(min-width:901px) and (min-height:630px)";
@@ -214,28 +219,7 @@ export default function Home() {
         "Siapa yang butuh produkmu?",
         "Bagaimana mengirim penawaran?",
       ];
-  const titles = en
-    ? [
-        "Check your export\nreadiness.",
-        "Find buyers\nwho fit.",
-        "Send an offer.\nTrack the reply.",
-      ]
-    : [
-        "Cek kesiapan\nusahamu.",
-        "Temukan pembeli\nyang cocok.",
-        "Kirim penawaran.\nLihat balasannya.",
-      ];
-  const descriptions = en
-    ? [
-        "Choose a sector, answer questions about your product and estimate your export price in US dollars.",
-        "Compare the buyer’s requirements with your product, supply capacity and price.",
-        "Send your specification and draft proforma invoice in English. Buyers reply in EXPORTARA.",
-      ]
-    : [
-        "Pilih sektor, jawab pertanyaan tentang produkmu, lalu hitung harga ekspor dalam dolar AS.",
-        "Bandingkan kebutuhan pembeli dengan spesifikasi produk, kapasitas, dan hargamu.",
-        "Kirim spesifikasi dan draf faktur proforma berbahasa Inggris. Pembeli bisa membalas di EXPORTARA.",
-      ];
+  const { titles, descriptions } = exportSteps(en);
   const faq = en
     ? [
         [
@@ -275,10 +259,11 @@ export default function Home() {
       ];
   return (
     <div className="landing" data-animate={animated} id="top">
+      <LandingGlass />
       <PublicNav en={en} changeLang={changeLang} />
       <main>
-        <section className="hero">
-          <Brand />
+        <section className="hero" data-lens-zone>
+          <Brand showName />
           <img
             className="scene"
             src="/images/landing/hero.webp"
@@ -333,7 +318,7 @@ export default function Home() {
         >
           <div className="stepFrame">
             <div
-              className="stepLayout"
+              className="stepLayout" data-lens-zone
               onTouchStart={(e) => {
                 touch.current = {
                   x: e.touches.length === 1 ? e.touches[0].clientX : NaN,
@@ -457,15 +442,21 @@ export default function Home() {
                     }}
                     key={s.id}
                   >
-                    <img
-                      loading="lazy"
-                      src={loadSectors ? s.image : undefined}
-                      alt=""
-                    />
-                    <div className="between">
-                      {t(s.label_id, english[i])}
-                      <ArrowUpRight />
-                    </div>
+                    {s.id === "other" ? (
+                      <span className="otherSectorTile">
+                        <strong>{t(s.label_id, english[i])}</strong>
+                        <small>{t("Gunakan daftar periksa umum", "Use the general checklist")}</small>
+                        <ArrowUpRight aria-hidden="true" />
+                      </span>
+                    ) : (
+                      <>
+                        <img loading="lazy" src={loadSectors ? s.image : undefined} alt="" />
+                        <span className="between">
+                          {t(s.label_id, english[i])}
+                          <ArrowUpRight aria-hidden="true" />
+                        </span>
+                      </>
+                    )}
                   </a>
                 ))}
               </div>
@@ -473,6 +464,7 @@ export default function Home() {
             <div className="track" />
           </div>
         </section>
+        <ExportGallery en={en} />
         <section id="faq">
           <div>
             <h2>{t("Pertanyaan\nseputar ekspor", "Export questions")}</h2>
@@ -511,7 +503,7 @@ export default function Home() {
         </section>
       </main>
       <footer className="siteFooter">
-        <section id="buyers" lang="en">
+        <section id="buyers" lang="en" data-lens-zone>
           <img
             className="back"
             src={loadBuyers ? "/images/landing/buyer.webp" : undefined}
@@ -564,12 +556,7 @@ export default function Home() {
             </a>
           </nav>
         </div>
-        <div className="footerEnd">
-          <span>© {new Date().getFullYear()} EXPORTARA · WarasByte</span>
-          <a href="#top">
-            {t("Kembali ke atas", "Back to top")} <ArrowUp />
-          </a>
-        </div>
+        <SiteFooter en={en} tone="dark" />
       </footer>
     </div>
   );

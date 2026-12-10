@@ -1,0 +1,158 @@
+.fieldGallery {
+  --launch-height: 92svh;
+  position: relative;
+  isolation: isolate;
+  background: var(--paper);
+  color: var(--navy);
+}
+.galleryLaunch {
+  height: var(--launch-height);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(16px, 2.5vw, 42px);
+}
+.galleryLaunch span {
+  width: clamp(64px, 13vw, 214px);
+  aspect-ratio: 1;
+  background: var(--navy);
+}
+.landing .galleryLaunch > h2 {
+  font: 520 clamp(64px, 12vw, 210px)/1 "Plus Jakarta Sans Variable", sans-serif;
+  letter-spacing: -.075em;
+}
+.galleryPaper { position: relative; background: var(--navy); color: var(--paper); }
+.galleryContents { padding: clamp(56px, 8vw, 135px) var(--gutter); }
+.fieldHeading { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; margin-bottom: clamp(32px, 5vw, 84px); }
+.fieldHeading h3 { max-width: 14ch; font: 450 clamp(44px, 5.8vw, 96px)/1 "Newsreader Variable", serif; letter-spacing: -.05em; }
+@media (prefers-reduced-motion:no-preference) {
+  .fieldGallery[data-ready] .galleryLaunch span { background: transparent; }
+  .fieldGallery[data-ready] .galleryPaper {
+    margin-top: calc(-1 * var(--launch-height));
+    padding-top: var(--launch-height);
+    clip-path: var(--paper-cut);
+  }
+  .fieldGallery[data-ready] .galleryPaper:focus-within { clip-path: inset(var(--launch-height) 0 0); }
+  .fieldGallery .activityCard:nth-child(even) { transform: translateY(var(--paper-shift, 0px)); }
+}
+@media (max-width:660px) {
+  .fieldGallery { --launch-height: 60svh; }
+  .fieldHeading { flex-direction: column; align-items: flex-start; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .galleryLaunch { height: auto; padding: 64px 0; }
+}
+.allActivities, .galleryBack {
+  display: inline-flex;
+  align-items: center;
+  gap: .65em;
+  min-height: 44px;
+  font-weight: 550;
+}
+.allActivities {
+  flex: none;
+  padding: 0 20px;
+  border-radius: 99px;
+  background: var(--yellow);
+  color: var(--navy);
+}
+.activityPair {
+  display: grid;
+  grid-template-columns: 1.22fr 1fr;
+  column-gap: clamp(24px, 5vw, 90px);
+  row-gap: clamp(40px, 6vw, 96px);
+  align-items: start;
+}
+.activityPair > :nth-child(even) {
+  margin-top: clamp(50px, 7vw, 110px);
+}
+.activityCard { display: block; color: inherit; }
+.activityFrame {
+  display: block;
+  overflow: hidden;
+  background: var(--blue-light);
+}
+.activityFrame img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1.48;
+  object-fit: cover;
+}
+.activityCaption {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  padding-block: .68em;
+  border-bottom: 1px solid var(--border);
+  font-size: clamp(18px, 1.7vw, 29px);
+  font-weight: 550;
+  letter-spacing: -.035em;
+}
+
+.fieldGallery :is(.activityCard, .allActivities):focus-visible { outline-color: var(--yellow); }
+.activityCard:is(:hover, :focus-visible) .activityCaption { text-decoration: underline; text-underline-offset: .2em; }
+.activityCard svg { width: 1em; }
+.activityPage {
+  max-width: 1880px;
+  margin: auto;
+  color: var(--navy);
+  padding: clamp(24px, 3vw, 48px) 5vw clamp(24px, 3vw, 48px);
+}
+.activityPage .pageFooter {
+  margin-top: clamp(40px, 5vw, 76px);
+}
+.activityPage main { margin-top: clamp(60px, 8vw, 150px); }
+.activityPage .activityPair > div { scroll-margin-top: 30px; }
+.activityPage h1 {
+  font: 500 clamp(52px, 6.2vw, 110px)/1.03 "Plus Jakarta Sans Variable", sans-serif;
+  letter-spacing: -.065em;
+  margin: 0 0 .85em;
+}
+.galleryBack { margin-bottom: clamp(20px, 3vw, 56px); }
+.activityStory {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: clamp(40px, 8vw, 150px);
+  align-items: center;
+}
+.activityStory > img { width: 100%; aspect-ratio: 1.4; object-fit: cover; }
+.activityStory h1 { font-size: clamp(42px, 4.4vw, 80px); margin: 0 0 .5em; }
+.activityStory p { max-width: 39ch; color: var(--text-muted); font-size: clamp(18px, 1.5vw, 24px); line-height: 1.6; }
+
+/* Morph the clicked photo between the gallery index and its detail view. */
+[data-media-active] {
+  view-transition-name: media-photo;
+}
+::view-transition-group(media-photo) {
+  animation-duration: 0.72s;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+  overflow: clip;
+}
+::view-transition-old(media-photo),
+::view-transition-new(media-photo) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+::view-transition-group(root),
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: 0.28s;
+  animation-timing-function: ease-in-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  [data-media-active] {
+    view-transition-name: none;
+  }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation-duration: 0s;
+  }
+}
+@media (max-width: 660px) {
+  .activityPair, .activityStory { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .activityPair > :nth-child(even) { margin-top: 0; }
+  .activityPage main { margin-top: 52px; }
+}

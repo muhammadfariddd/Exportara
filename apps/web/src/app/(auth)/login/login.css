@@ -1,0 +1,285 @@
+/* Text and control treatments follow the example project; the page shell stays. */
+.login {
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+.loginbox {
+  width: min(100%, 496px);
+  word-spacing: 0.08em;
+}
+.loginbox .brandName {
+  height: 44px;
+  font-size: 25px;
+}
+
+/* Same switch as the landing header: a yellow rule fades in under the active label. */
+.authLang {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.authLang button {
+  min-width: 0;
+  min-height: 32px;
+  padding: 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  color: var(--text-muted);
+  text-decoration: underline;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 3px;
+  text-underline-offset: 7px;
+  transition:
+    color 0.26s var(--ease),
+    text-decoration-color 0.26s var(--ease);
+}
+.authLang button:hover {
+  color: var(--navy);
+}
+.authLang button[aria-pressed="true"] {
+  color: var(--navy);
+  text-decoration-color: var(--yellow);
+}
+
+.authHeading {
+  margin: 22px 0;
+}
+.loginbox .authHeading h1 {
+  margin: 0;
+  font-size: clamp(24px, 3.4vw, 32px);
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.045em;
+}
+.authHeading p,
+.authRoleLine,
+.authSwitch,
+.authHome {
+  color: var(--text-muted);
+  font-size: 14px;
+}
+.authHeading p {
+  margin: 8px 0 0;
+}
+.authRoleLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+.authRoleLine button,
+.authSwitch button,
+.authHome a {
+  position: relative;
+  color: var(--navy);
+  text-decoration: none;
+  padding-inline: 8px;
+  transition: color 0.24s var(--ease);
+}
+/* Back links underline the label only; the arrow keeps its own nudge. */
+.authLabel {
+  position: relative;
+  display: inline-block;
+}
+/* The rule is drawn on hover, growing from left to right with no background fill. */
+.authSwitch button::after,
+.authLabel::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 -3px;
+  height: 2px;
+  border-radius: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 0.32s var(--ease);
+}
+.authSwitch button::after {
+  inset: auto 8px 6px;
+}
+.authRoleLine button:hover,
+.authSwitch button:hover,
+.authHome a:hover {
+  color: var(--navy-deep);
+}
+.authRoleLine button:hover .authLabel::after,
+.authHome a:hover .authLabel::after,
+.authRoleLine button:focus-visible .authLabel::after,
+.authHome a:focus-visible .authLabel::after,
+.authSwitch button:hover::after,
+.authSwitch button:focus-visible::after {
+  transform: scaleX(1);
+}
+.authRoleLine button {
+  min-height: 36px;
+}
+.authRoleLine button svg,
+.authHome a svg {
+  width: 16px;
+  transition: transform 0.26s var(--ease);
+}
+.authRoleLine button:hover svg,
+.authHome a:hover svg {
+  transform: translateX(-3px);
+}
+
+/* Role buttons reuse the site's pill button, so they keep its hover lift. */
+.authRoles {
+  display: grid;
+  gap: 12px;
+  margin-top: 4px;
+}
+.authRoles .btn {
+  width: 100%;
+  min-height: 54px;
+  padding: 0 20px;
+  gap: 12px;
+  font-size: 15px;
+  transition:
+    background 0.24s var(--ease),
+    transform 0.24s var(--ease),
+    box-shadow 0.24s var(--ease);
+}
+.authRoles .btn:not(:disabled):hover {
+  box-shadow: 0 10px 24px #16324f26;
+}
+.authRoles .btn > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6em;
+}
+.authRoles .btn svg {
+  width: 18px;
+}
+.authRoles .btn svg:last-child {
+  transition: transform 0.24s var(--ease);
+}
+.authRoles .btn:not(:disabled):hover svg:last-child {
+  transform: translateX(3px);
+}
+
+.loginbox form {
+  gap: 16px;
+}
+.loginbox form label {
+  font-size: 14px;
+}
+.loginbox form input {
+  min-height: 48px;
+  border-color: #9caeba;
+}
+/* The wrapper owns the label gap so the reveal button matches the field box exactly. */
+.authPassword {
+  position: relative;
+  margin-top: 6px;
+}
+.authPassword input {
+  margin-top: 0;
+  padding-right: 52px;
+}
+.authPassword button {
+  position: absolute;
+  inset: 1px 1px 1px auto;
+  width: 46px;
+  height: auto;
+  min-height: 0;
+  padding: 0;
+  border-radius: 0 8px 8px 0;
+  color: #73909f;
+  transition: color 0.22s var(--ease);
+}
+.authPassword button:hover {
+  color: var(--navy);
+}
+.authPassword button svg {
+  width: 19px;
+  transition: transform 0.26s var(--ease);
+  animation: eyeSwap 0.24s var(--ease);
+}
+.authPassword button:hover svg {
+  transform: scale(1.08);
+}
+.authPassword button:active svg {
+  transform: scale(0.92);
+}
+@keyframes eyeSwap {
+  from {
+    opacity: 0;
+    transform: translateY(3px) scale(0.85);
+  }
+}
+.loginbox .authHint {
+  display: block;
+  margin-top: 5px;
+  color: var(--text-muted);
+  font-size: 13px;
+  font-weight: 400;
+}
+.authSubmit {
+  width: 100%;
+  min-height: 50px;
+  border-radius: 10px;
+  gap: 10px;
+  font-size: 15px;
+  font-weight: 650;
+  color: var(--white);
+  background: var(--navy);
+  transition:
+    background 0.22s var(--ease),
+    box-shadow 0.22s var(--ease),
+    transform 0.22s var(--ease);
+}
+.authSubmit:not(:disabled):hover {
+  background: var(--navy-deep);
+  box-shadow: 0 10px 24px #16324f2e;
+  transform: translateY(-1px);
+}
+.authSubmit:not(:disabled):active {
+  transform: translateY(0);
+  box-shadow: 0 4px 10px #16324f1f;
+}
+.authSubmit svg {
+  width: 18px;
+  transition: transform 0.22s var(--ease);
+}
+.authSubmit:not(:disabled):hover svg {
+  transform: translateX(2px);
+}
+
+.authSwitch,
+.authHome {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.authSwitch {
+  justify-content: center;
+}
+.authSwitch button {
+  font-size: 14px;
+}
+.authHome a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .authRoles .btn {
+    padding: 0 16px;
+    font-size: 14px;
+  }
+  .authRoleLine {
+    font-size: 13px;
+  }
+}

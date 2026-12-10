@@ -1,0 +1,83 @@
+.glassOpening {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  background: #e5e7e8;
+  pointer-events: none;
+  animation: openingExit 420ms 2.4s ease-in both;
+}
+.openingTile {
+  position: relative;
+  width: min(256px, 43vmin);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  isolation: isolate;
+}
+.openingTile::before, .openingTile::after, .openingTile i {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 28%;
+}
+.openingTile::before {
+  background: linear-gradient(138deg, #fff9, #f4f9fc40 32%, #aeb8c233 70%, #fff7);
+  box-shadow: inset 2px 3px 4px #fff, inset -3px -3px 7px #77889973,
+    inset 6px 7px 16px #fff9, 0 10px 24px #263e501c;
+  animation: openingPlate 2.3s both;
+}
+.openingTile::after {
+  background: linear-gradient(117deg, transparent 35%, #fff9 48%, transparent 57%);
+  background-size: 300% 100%;
+  animation: openingSheen 1.7s both;
+}
+.openingTile i {
+  border: 1px solid #fff;
+  animation: openingRipple 1s .38s both;
+}
+.openingTile img {
+  width: 54%;
+  animation: openingFocus 2.35s var(--ease) both;
+}
+@keyframes openingPlate {
+  0% { transform: scale(.2); opacity: 0; border-radius: 50%; }
+  25% { transform: scale(1.04); opacity: 1; border-radius: 40%; }
+  54% { transform: scale(1); border-radius: 25%; opacity: 1; }
+  100% { transform: scale(1.12); opacity: 0; }
+}
+@keyframes openingFocus {
+  0% { opacity: 0; filter: blur(14px); transform: scale(1.9); }
+  22% { opacity: .8; filter: blur(4px) drop-shadow(3px 1px 1px #7c9bb2); }
+  57% { opacity: 1; transform: scale(1); filter: blur(0); }
+  100% { transform: scale(.73); }
+}
+@keyframes openingSheen {
+  0%, 30% { background-position: 100% 0; opacity: 0; }
+  49% { opacity: .85; }
+  100% { background-position: 0 0; opacity: 0; }
+}
+@keyframes openingRipple {
+  from { transform: scale(.75); opacity: 0; border-radius: 50%; }
+  20% { opacity: .8; }
+  to { transform: scale(1.4); opacity: 0; border-radius: 50%; }
+}
+@keyframes openingExit { from { opacity: 1; } to { opacity: 0; } }
+.glassCursor {
+  position: fixed;
+  inset: 0 auto auto 0;
+  z-index: 8;
+  pointer-events: none;
+  width: clamp(112px, 11vw, 190px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  backdrop-filter: url(#exportara-refraction);
+  background: radial-gradient(ellipse at 27% 16%, #fff5, transparent 18%),
+    radial-gradient(circle, transparent 63%, #e2edf01a 82%, #ffffff80 99%);
+  box-shadow: inset 1px 2px 4px #fff9, inset -1px -2px 3px #29465b26, 0 1px 6px #223a490a;
+}
+.glassCursor[hidden] { display: none; }
+@media (prefers-reduced-motion:reduce), (forced-colors:active) {
+  .glassOpening, .glassCursor { display: none; }
+}

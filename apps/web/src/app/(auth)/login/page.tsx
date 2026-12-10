@@ -1,21 +1,41 @@
 "use client";
 import { useState, useEffect } from "react";
-import { ArrowRight, Play } from "lucide-react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Box,
+  Eye,
+  EyeOff,
+  LogIn,
+  ShoppingBag,
+} from "lucide-react";
 import Brand from "@/components/ui/Brand";
-import { destination, demo, request, sectors, Role } from "@/model";
+import { request, sectors, Role } from "@/model";
+import "./login.css";
 
 export default function Login() {
   const [role, setRole] = useState<Role>(),
     [en, setEn] = useState(false),
+    [languageChosen, setLanguageChosen] = useState(false),
     [register, setRegister] = useState(false),
+    [showPassword, setShowPassword] = useState(false),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    [sector, setSector] = useState<string>(),
-    [current, setCurrent] = useState<Role>();
+    [sector, setSector] = useState<string>();
   const t = (a: string, b: string) => (en ? b : a);
   function choose(side: Role) {
     setRole(side);
-    setEn(side === "buyer");
+    if (!languageChosen) setEn(side === "buyer");
+    setError("");
+  }
+  function pickLang(next: boolean) {
+    setEn(next);
+    setLanguageChosen(true);
+  }
+  function restart() {
+    setRole(undefined);
+    setRegister(false);
+    setShowPassword(false);
     setError("");
   }
   function path(side: Role) {
@@ -31,12 +51,11 @@ export default function Login() {
   useEffect(() => {
     const query = new URLSearchParams(location.search),
       r = query.get("role");
-    if (r === "buyer" || r === "umkm") choose(r);
-    else setEn(query.get("lang") === "en");
+    if (r === "buyer" || r === "umkm") setRole(r);
+    const lang = query.get("lang");
+    setLanguageChosen(lang === "en" || lang === "id");
+    setEn(lang === "en" || (lang !== "id" && r === "buyer"));
     setSector(sectors.find((s) => s.id === query.get("sector"))?.id);
-    request()
-      .then((data) => setCurrent(data.me.role))
-      .catch(() => {});
   }, []);
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "id";
@@ -45,54 +64,87 @@ export default function Login() {
     <main className="login">
       <div className="loginbox">
         <div className="between">
-          <Brand />
-          <button onClick={() => setEn(!en)}>
-            {en ? "ID / ● EN" : "● ID / EN"}
-          </button>
-        </div>
-        <h1>
-          {!role
-            ? t("Masuk sebagai", "Choose your role")
-            : register
-              ? t("Buat akun", "Create account")
-              : t("Masuk", "Sign in")}
-        </h1>
-        {current && (!role || role === current) && (
-          <a
-            className="underline"
-            href={role ? path(current) : destination(current)}
+          <Brand showName />
+          <div
+            className="authLang"
+            data-en={en}
+            role="group"
+            aria-label={t("Bahasa", "Language")}
           >
-            {t("Lanjutkan sesi", "Continue session")} · {current.toUpperCase()}
-          </a>
-        )}
-        {!role ? (
-          (["umkm", "buyer"] as const).map((r) => (
-            <div key={r} className="mt-6">
-              <button
-                className={"btn full " + (r === "buyer" ? "dark" : "")}
-                onClick={() => choose(r)}
-              >
-                {r === "umkm" ? "UMKM / Eksportir" : "Buyer / Importer"}
-                <ArrowRight />
-              </button>
-              <button className="mt-2" onClick={() => demo(r, sector)}>
-                <Play />
-                {r === "umkm" ? "Demo UMKM" : "Try buyer demo"}
+            <button
+              aria-pressed={!en}
+              aria-label="Indonesia"
+              onClick={() => pickLang(false)}
+            >
+              ID
+            </button>
+            <button
+              aria-pressed={en}
+              aria-label="English"
+              onClick={() => pickLang(true)}
+            >
+              EN
+            </button>
+          </div>
+        </div>
+        <header className="authHeading">
+          <h1 id="login-title">
+            {!role
+              ? t("Masuk sebagai", "Choose your role")
+              : register
+                ? t("Buat akun", "Create account")
+                : t("Masuk", "Sign in")}
+          </h1>
+          {!role ? (
+            <p>{t("Pilih peran untuk melanjutkan.", "Choose your role to continue.")}</p>
+          ) : (
+            <div className="authRoleLine">
+              <span>
+                {role === "buyer"
+                  ? t("Pembeli / Importir", "Buyer / Importer")
+                  : t("UMKM / Eksportir", "Supplier / Exporter")}
+              </span>
+              <button disabled={busy} onClick={restart}>
+                <ArrowLeft aria-hidden="true" />
+                <span className="authLabel">{t("Kembali", "Back")}</span>
               </button>
             </div>
-          ))
+          )}
+        </header>
+        {!role ? (
+          <>
+            <div className="authRoles">
+              <button className="btn full" onClick={() => choose("umkm")}>
+                <span>
+                  <Box aria-hidden="true" />
+                  {t("UMKM / Eksportir", "Supplier / Exporter")}
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </button>
+              <button
+                className="btn dark full"
+                onClick={() => choose("buyer")}
+              >
+                <span>
+                  <ShoppingBag aria-hidden="true" />
+                  {t("Pembeli / Importir", "Buyer / Importer")}
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </button>
+            </div>
+            <nav className="authHome">
+              <a href="/">
+                <ArrowLeft aria-hidden="true" />
+                <span className="authLabel">
+                  {t("Kembali ke Beranda", "Back to home")}
+                </span>
+              </a>
+            </nav>
+          </>
         ) : (
           <>
-            <button
-              onClick={() => {
-                setRole(undefined);
-                setRegister(false);
-              }}
-            >
-              ← {role === "umkm" ? "UMKM" : "Buyer"} ·{" "}
-              {t("Ganti peran", "Change role")}
-            </button>
             <form
+              aria-labelledby="login-title"
               onSubmit={async (e) => {
                 e.preventDefault();
                 const values = Object.fromEntries(
@@ -116,7 +168,12 @@ export default function Login() {
               {register && (
                 <label>
                   {t("Nama usaha", "Company name")}
-                  <input name="name" required maxLength={120} />
+                  <input
+                    name="name"
+                    required
+                    maxLength={120}
+                    autoComplete="organization"
+                  />
                 </label>
               )}
               <label>
@@ -126,42 +183,69 @@ export default function Login() {
                   type="email"
                   required
                   autoComplete="email"
+                  placeholder={t("nama@perusahaan.com", "name@company.com")}
                 />
               </label>
-              <label>
-                {t(
-                  "Kata sandi (minimal 8 karakter)",
-                  "Password (8 characters minimum)",
+              <div>
+                <label htmlFor="login-password">
+                  {t("Kata sandi", "Password")}
+                </label>
+                <div className="authPassword">
+                  <input
+                    id="login-password"
+                    name="password"
+                    type={showPassword ? "text" : "password"}
+                    required
+                    minLength={8}
+                    maxLength={128}
+                    aria-describedby={register ? "password-hint" : undefined}
+                    autoComplete={register ? "new-password" : "current-password"}
+                  />
+                  <button
+                    type="button"
+                    aria-label={
+                      showPassword
+                        ? t("Sembunyikan kata sandi", "Hide password")
+                        : t("Tampilkan kata sandi", "Show password")
+                    }
+                    onClick={() => setShowPassword(!showPassword)}
+                  >
+                    {showPassword ? (
+                      <EyeOff aria-hidden="true" />
+                    ) : (
+                      <Eye aria-hidden="true" />
+                    )}
+                  </button>
+                </div>
+                {register && (
+                  <small className="authHint" id="password-hint">
+                    {t("Minimal 8 karakter.", "At least 8 characters.")}
+                  </small>
                 )}
-                <input
-                  name="password"
-                  type="password"
-                  required
-                  minLength={8}
-                  maxLength={128}
-                  autoComplete={register ? "new-password" : "current-password"}
-                />
-              </label>
+              </div>
               {error && <p role="alert">{error}</p>}
-              <button className="btn full" disabled={busy}>
-                {register ? t("Daftar", "Register") : t("Masuk", "Sign in")}
-                <ArrowRight />
+              <button className="authSubmit" disabled={busy}>
+                <LogIn aria-hidden="true" />
+                {busy
+                  ? t("Memproses…", "Please wait…")
+                  : register
+                    ? t("Daftar", "Register")
+                    : t("Masuk", "Sign in")}
               </button>
             </form>
-            <div className="between flex-wrap mt-4">
+            <div className="authSwitch">
+              {register
+                ? t("Sudah punya akun?", "Already have an account?")
+                : t("Belum punya akun?", "New to Exportara?")}
               <button
+                disabled={busy}
                 onClick={() => {
                   setRegister(!register);
+                  setShowPassword(false);
                   setError("");
                 }}
               >
-                {register
-                  ? t("Masuk", "Sign in")
-                  : t("Buat akun", "Create account")}
-              </button>
-              <button disabled={busy} onClick={() => demo(role, sector)}>
-                <Play />
-                {role === "buyer" ? "Try buyer demo" : "Demo UMKM"}
+                {register ? t("Masuk", "Sign in") : t("Daftar akun", "Create account")}
               </button>
             </div>
           </>

@@ -1,6 +1,7 @@
 "use client";
-import { ArrowLeft, ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown, ArrowUpRight } from "lucide-react";
 import PublicNav, { useLanguage } from "@/components/ui/PublicNav";
+import SiteFooter from "@/components/ui/SiteFooter";
 
 function LogoMap() {
   return (
@@ -94,7 +95,7 @@ export default function About() {
       ];
   return (
     <div className="aboutPage" id="top">
-      <PublicNav en={en} changeLang={changeLang} about />
+      <PublicNav en={en} changeLang={changeLang} />
       <main>
         <a
           className="aboutHome"
@@ -142,16 +143,7 @@ export default function About() {
           </ol>
         </section>
       </main>
-      <footer>
-        <a href="/">
-          <ArrowLeft />
-          {en ? "Home" : "Beranda"}
-        </a>
-        <a href="/#steps">
-          {en ? "Export steps" : "Langkah ekspor"}
-          <ArrowUpRight />
-        </a>
-      </footer>
+      <SiteFooter en={en} />
     </div>
   );
 }
