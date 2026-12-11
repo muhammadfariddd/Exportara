@@ -12,3 +12,9 @@ coverage/
 *.db-*
 
 /MULAI.cmd
+
+# Data scraping mentah: kontak pribadi (email, WA, alamat) dan ±135 MB foto.
+# Jangan masuk riwayat git; versi bersihnya ada di data/seed/umkm-directory.json.
+scraping_umkm/
+
+.docx*
