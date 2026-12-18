@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ArrowRight } from "lucide-react";
 import PublicNav, { useLanguage } from "@/components/ui/PublicNav";
 import SiteFooter from "@/components/ui/SiteFooter";
@@ -9,6 +10,10 @@ import "./guide.css";
 export default function Guide() {
   const { en, changeLang } = useLanguage();
   const { titles, descriptions } = exportSteps(en);
+
+  useEffect(() => {
+    document.title = `${en ? "Export guide" : "Panduan"} | Exportara`;
+  }, [en]);
 
   return (
     <div className="aboutPage guidePage" id="top">

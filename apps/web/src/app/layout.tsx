@@ -10,9 +10,12 @@ import "@/styles/chat.css";
 import "@/styles/redesign.css";
 import "@/styles/markets.css";
 export const metadata: Metadata = {
-  title: "EXPORTARA · Kesiapan ekspor UMKM",
+  title: {
+    default: "Exportara",
+    template: "%s | Exportara",
+  },
   description:
-    "Cek kesiapan ekspor, temukan pembeli dan ajukan penawaran melalui EXPORTARA.",
+    "Cek kesiapan ekspor, temukan pembeli dan ajukan penawaran melalui Exportara.",
 };
 // Applies the saved theme before paint so dark mode never flashes light.
 // Wrapped in try/catch because localStorage can throw in private/embedded modes.

@@ -194,7 +194,11 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
 
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "id";
-  }, [en]);
+    const active = items[index] ?? items[0];
+    if (active) {
+      document.title = `${en ? active.titleEn : active.titleId} | Exportara`;
+    }
+  }, [en, index, items]);
 
   useEffect(() => {
     let alive = true;

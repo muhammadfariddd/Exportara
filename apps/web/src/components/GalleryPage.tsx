@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { ArrowLeft } from "lucide-react";
 import PublicNav, { useLanguage } from "@/components/ui/PublicNav";
 import SiteFooter from "@/components/ui/SiteFooter";
@@ -10,6 +11,11 @@ import { GalleryCard } from "./ExportGallery";
 export default function GalleryPage({ activity }: { activity?: Activity }) {
   const { en, changeLang } = useLanguage();
   const copy = activity && (en ? activity.en : activity.id);
+
+  useEffect(() => {
+    const label = copy ? copy.title : en ? "Gallery" : "Galeri";
+    document.title = `${label} | Exportara`;
+  }, [copy, en]);
   return (
     <div className="activityPage" id="top">
       <PublicNav en={en} changeLang={changeLang} />

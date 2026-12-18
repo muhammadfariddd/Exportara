@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { ArrowDown, ArrowUpRight } from "lucide-react";
 import PublicNav, { useLanguage } from "@/components/ui/PublicNav";
 import SiteFooter from "@/components/ui/SiteFooter";
@@ -64,6 +65,10 @@ function LogoMap() {
 }
 export default function About() {
   const { en, changeLang } = useLanguage();
+
+  useEffect(() => {
+    document.title = `${en ? "About" : "Tentang"} | Exportara`;
+  }, [en]);
   const parts = en
     ? [
         [

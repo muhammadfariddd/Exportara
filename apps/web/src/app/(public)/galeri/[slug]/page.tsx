@@ -18,7 +18,7 @@ async function getActivity(params: Props["params"]) {
 
 export async function generateMetadata({ params }: Props) {
   const activity = await getActivity(params);
-  return { title: `${activity.id.title} · Galeri Exportara` };
+  return { title: activity.id.title };
 }
 
 export default async function GalleryDetail({ params }: Props) {

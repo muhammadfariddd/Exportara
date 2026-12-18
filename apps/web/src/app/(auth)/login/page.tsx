@@ -76,7 +76,15 @@ export default function Login() {
 
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "id";
-  }, [en]);
+    const pageTitle = register
+      ? en
+        ? "Sign up"
+        : "Daftar"
+      : en
+        ? "Sign in"
+        : "Masuk";
+    document.title = `${pageTitle} | Exportara`;
+  }, [en, register]);
 
   const quickAccess = (
     <section className="authQuick" aria-labelledby="quick-login-title">
