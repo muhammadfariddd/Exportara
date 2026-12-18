@@ -42,6 +42,9 @@ CREATE TABLE IF NOT EXISTS reviews(
  created TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS reviews_supplier ON reviews(supplier);
+CREATE TABLE IF NOT EXISTS chatbot_usage(
+ subject TEXT PRIMARY KEY, count INTEGER NOT NULL, updated TEXT NOT NULL
+);
 `;
 type Row = Record<string, string>;
 export type Query = (sql: string, ...params: string[]) => Promise<Row[]>;

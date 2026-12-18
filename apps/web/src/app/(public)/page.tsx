@@ -16,7 +16,9 @@ import { sectors, english } from "@/model";
 import { exportSteps } from "@/exportSteps";
 import ExportGallery from "@/components/ExportGallery";
 import LandingGlass from "@/components/LandingGlass";
+import LandingChatbot from "@/components/LandingChatbot";
 import "./landing-glass.css";
+import "./landing-chat.css";
 
 const stages = ["coffee", "batik", "ceramics"];
 const desktop = "(min-width:901px) and (min-height:630px)";
@@ -558,6 +560,7 @@ export default function Home() {
         </div>
         <SiteFooter en={en} tone="dark" />
       </footer>
+      <LandingChatbot en={en} />
     </div>
   );
 }

@@ -67,7 +67,7 @@ export default function LandingGlass() {
       frame = 0;
       const hit = document.elementFromPoint(targetX, targetY);
       if (!inside || !media.matches || !hit?.closest("[data-lens-zone]") ||
-          hit.closest("dialog, nav, button, a:not(.activityCard)") || document.querySelector(".glassOpening")) {
+          hit.closest("dialog, aside, nav, button, a:not(.activityCard)") || document.querySelector(".glassOpening")) {
         node.hidden = true;
         return;
       }
