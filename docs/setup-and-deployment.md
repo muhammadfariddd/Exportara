@@ -86,7 +86,7 @@ Sesi demo berpasangan per browser dan sektor, terpisah dari akun terdaftar. Demo
 
 Secara default SQLite menyimpan data di `%LOCALAPPDATA%\EXPORTARA\workspace.sqlite` pada Windows atau `~/EXPORTARA/workspace.sqlite` di Linux. Tabel dibuat otomatis. Menyalin proyek tidak menyalin akun atau pesan. Hentikan server sebelum mencadangkan direktori data.
 
-Untuk PostgreSQL, buat `apps/web/.env.local` (contoh variabel ada di `.env.example`) berisi `DATABASE_URL` dengan koneksi PostgreSQL khusus aplikasi, lalu jalankan ulang server. Akses pembuatan tabel diperlukan saat inisialisasi. Kedua backend memakai skema yang sama. Mengganti koneksi tidak memigrasikan data. Tujuh tabel menyimpan akun dan profil, sesi, penawaran, ruang dan pesan konsultasi, kesepakatan deal, serta ulasan buyer. Spesifikasi dan profil disimpan sebagai JSON. `npm run dev` mendengarkan pada 127.0.0.1, sedangkan `npm start` (produksi) mengikat 0.0.0.0 dan menghormati variabel `PORT` agar dapat diakses dari luar mesin.
+Untuk PostgreSQL, buat `apps/web/.env.local` (contoh variabel ada di `.env.example`) berisi `DATABASE_URL` dengan koneksi PostgreSQL khusus aplikasi, lalu jalankan ulang server. Akses pembuatan tabel diperlukan saat inisialisasi. Kedua backend memakai skema yang sama. Mengganti koneksi tidak memigrasikan data. Delapan tabel menyimpan akun dan profil, sesi, penawaran, ruang dan pesan konsultasi, kesepakatan deal, ulasan buyer, serta kuota pemakaian chatbot (`chatbot_usage`). Spesifikasi dan profil disimpan sebagai JSON. `npm run dev` mendengarkan pada 127.0.0.1, sedangkan `npm start` (produksi) mengikat 0.0.0.0 dan menghormati variabel `PORT` agar dapat diakses dari luar mesin.
 
 ### Sumber dan batas fitur
 

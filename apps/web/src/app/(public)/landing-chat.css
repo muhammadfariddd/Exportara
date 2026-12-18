@@ -597,6 +597,72 @@ a.chatSourceTag:hover {
 }
 
 /* ---------- Mobile & Tablet Responsiveness ---------- */
+.landingChat--workspace {
+  right: 22px;
+  bottom: 22px;
+  z-index: 46;
+}
+
+/* Workspace dark theme adaptation (landing page remains V6 light-locked) */
+html.dark:not(:has(.landing)) .landingChat--workspace {
+  --lc-navy: #e6eef5;
+  --lc-navy-deep: #050d15;
+  --lc-blue-light: #1b3347;
+  --lc-blue-soft: #16283a;
+  --lc-yellow: #ffc16b;
+  --lc-yellow-hover: #ffd493;
+  --lc-yellow-soft: #2b2418;
+  --lc-paper: #0e1c2b;
+  --lc-white: #132538;
+  --lc-muted: #9fb3c2;
+  --lc-border: #24394b;
+}
+
+html.dark:not(:has(.landing)) .landingChat--workspace .chatTrigger {
+  background: color-mix(in srgb, #102030 92%, transparent);
+  border-color: #294156;
+  box-shadow:
+    0 10px 30px #00000059,
+    inset 0 0 0 1px #ffffff14;
+}
+
+html.dark:not(:has(.landing)) .landingChat--workspace .chatTriggerBadge,
+html.dark:not(:has(.landing)) .landingChat--workspace .chatActionLink,
+html.dark:not(:has(.landing)) .landingChat--workspace .chatSendBtn {
+  color: #091c2d;
+  border-color: #091c2d;
+}
+
+html.dark:not(:has(.landing)) .landingChat--workspace .chatTriggerMark {
+  background: #091c2d;
+}
+
+html.dark:not(:has(.landing)) .landingChat--workspace .chatBrandTile {
+  background: #1b3d5e;
+}
+
+html.dark:not(:has(.landing)) .landingChat--workspace .chatBubble.user {
+  border-color: #4a3d26;
+}
+
+html.dark:not(:has(.landing)) .landingChat--workspace .chatSourceTag {
+  border-color: #24394b;
+}
+
+html.dark:not(:has(.landing)) .landingChat--workspace .chatLimitNotice,
+html.dark:not(:has(.landing)) .landingChat--workspace .chatBubble.assistant.outOfScope {
+  background: #172738;
+  border-color: #273e54;
+}
+
+@media (max-width: 1180px) {
+  /* Above the centered floating dark bottom dock on tablet/mobile */
+  .landingChat--workspace {
+    right: 16px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
 @media (max-width: 900px) {
   /* Above the bottom-centered .floating navigation pill */
   .landingChat {
@@ -604,21 +670,56 @@ a.chatSourceTag:hover {
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
 
+  .landingChat--workspace {
+    right: 16px;
+    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  }
+
+  /* Compact circular FAB on mobile (InaExport pattern) — clean, zero clutter */
   .chatTrigger {
-    min-height: 46px;
-    padding: 5px 14px 5px 6px;
-    font-size: 13.5px;
+    width: 52px;
+    height: 52px;
+    min-height: 52px;
+    padding: 0;
+    border-radius: 50%;
+    justify-content: center;
+    background: var(--lc-yellow);
+    border: 1px solid color-mix(in srgb, var(--lc-navy) 22%, transparent);
+    box-shadow: 0 10px 26px rgb(9 28 45 / 0.28);
+  }
+
+  .chatTriggerLabel {
+    display: none;
   }
 
   .chatTriggerBadge {
-    width: 34px;
-    height: 34px;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: transparent;
+  }
+
+  .chatTriggerMark {
+    width: 24px;
+  }
+
+  .landingChat.onDark .chatTrigger,
+  html.dark:not(:has(.landing)) .landingChat--workspace .chatTrigger {
+    background: var(--lc-yellow);
+    border-color: rgb(255 255 255 / 0.22);
+    box-shadow: 0 10px 28px rgb(0 0 0 / 0.45);
+  }
+
+  .landingChat.onDark .chatTriggerMark,
+  html.dark:not(:has(.landing)) .landingChat--workspace .chatTriggerMark {
+    background: #091c2d;
   }
 }
 
 @media (max-width: 660px) {
   .landingChat:has(.chatPanel:not([hidden])) {
     inset: 0;
+    z-index: 65;
     justify-content: flex-end;
     align-items: stretch;
     background: #091c2d5c;

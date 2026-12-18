@@ -12,8 +12,6 @@ import {
 import Ring from "./ui/Ring";
 import { EmptyState } from "./ui/States";
 
-const LABELS = ["HS code", "Description", "Capacity", "Certificates", "FOB price"];
-
 function initials(name: string) {
   return name
     .split(/\s+/)
@@ -23,9 +21,10 @@ function initials(name: string) {
     .toUpperCase();
 }
 
-function sectorName(id: string) {
+function sectorName(id: string, en: boolean) {
   const i = sectors.findIndex((s) => s.id === id);
-  return i === -1 ? id : english[i];
+  if (i === -1) return id;
+  return en ? english[i] : sectors[i].label_id;
 }
 
 type Row = {
@@ -39,10 +38,12 @@ export default function SupplierCatalog({
   state,
   consult,
   busy,
+  en = true,
 }: {
   state: State;
   consult: (id: string) => void;
   busy: boolean;
+  en?: boolean;
 }) {
   const p = state.me.profile!;
   const [query, setQuery] = useState("");
@@ -52,6 +53,10 @@ export default function SupplierCatalog({
   const [picked, setPicked] = useState<string[]>([]);
   const dialog = useRef<HTMLDialogElement>(null);
 
+  const LABELS = en
+    ? ["HS code", "Description", "Capacity", "Certificates", "FOB price"]
+    : ["Kode HS", "Deskripsi", "Kapasitas", "Sertifikasi", "Harga FOB"];
+
   const compare = matcher(
     state.members.filter((x) => x.profile).map((x) => x.profile!),
   );
@@ -60,10 +65,10 @@ export default function SupplierCatalog({
     .map((account) => ({ account, ...compare(account.profile!, p) }));
 
   const chips = [
-    { id: "verified", label: "Verified" },
-    { id: "sector", label: "Same sector" },
+    { id: "verified", label: en ? "Verified" : "Terverifikasi" },
+    { id: "sector", label: en ? "Same sector" : "Sektor sama" },
     { id: "price", label: `FOB ≤ $${p.maxPrice}` },
-    { id: "certs", label: "Has certificates" },
+    { id: "certs", label: en ? "Has certificates" : "Punya sertifikat" },
   ];
 
   function toggleFilter(id: string) {
@@ -102,15 +107,32 @@ export default function SupplierCatalog({
     .filter((r): r is Row => Boolean(r));
   const best = chosen.length ? Math.max(...chosen.map((r) => r.total)) : 0;
   const compareRows: [string, (r: Row) => string][] = [
-    ["HS code", (r) => r.account.profile!.hs],
-    ["Location", (r) => r.account.profile!.country],
-    ["Capacity", (r) => `${r.account.profile!.volume} ${r.account.profile!.unit}`],
-    ["FOB", (r) => `USD ${r.account.profile!.price}/${r.account.profile!.unit}`],
-    ["Certificates", (r) => r.account.profile!.certifications || "None listed"],
+    [en ? "HS code" : "Kode HS", (r) => r.account.profile!.hs],
+    [en ? "Location" : "Lokasi", (r) => r.account.profile!.country],
     [
-      "Match score",
+      en ? "Capacity" : "Kapasitas",
+      (r) => `${r.account.profile!.volume} ${r.account.profile!.unit}`,
+    ],
+    [
+      "FOB",
+      (r) => `USD ${r.account.profile!.price}/${r.account.profile!.unit}`,
+    ],
+    [
+      en ? "Certificates" : "Sertifikat",
       (r) =>
-        `${r.total}${r.total === best ? " · best" : ` (−${(best - r.total).toFixed(1)})`}`,
+        r.account.profile!.certifications ||
+        (en ? "None listed" : "Belum tercantum"),
+    ],
+    [
+      en ? "Match score" : "Skor kecocokan",
+      (r) =>
+        `${r.total}${
+          r.total === best
+            ? en
+              ? " · best"
+              : " · terbaik"
+            : ` (−${(best - r.total).toFixed(1)})`
+        }`,
     ],
   ];
 
@@ -132,32 +154,45 @@ export default function SupplierCatalog({
 
   function sourceBadge(account: Account) {
     if (!account.source)
-      return <span className="source-badge verified">VERIFIED</span>;
+      return (
+        <span className="source-badge verified">
+          {en ? "VERIFIED" : "TERVERIFIKASI"}
+        </span>
+      );
     if (account.source === "simulasi")
-      return <span className="source-badge simulation">SIMULATION</span>;
-    return <span className="source-badge reference">REFERENCE</span>;
+      return (
+        <span className="source-badge simulation">
+          {en ? "SIMULATION" : "SIMULASI"}
+        </span>
+      );
+    return (
+      <span className="source-badge reference">
+        {en ? "REFERENCE" : "REFERENSI"}
+      </span>
+    );
   }
 
   return (
     <div className="catalog">
       <div className="brief-strip">
-        <span className="eyebrow">Your brief</span>
+        <span className="eyebrow">{en ? "Your brief" : "Brief Anda"}</span>
         <div className="brief-items">
           <span>
             <b>HS</b> {p.hs}
           </span>
           <span>
-            <b>Need</b> {p.volume} {p.unit}
+            <b>{en ? "Need" : "Kebutuhan"}</b> {p.volume} {p.unit}
           </span>
           <span>
-            <b>Budget</b> USD {p.price}–{p.maxPrice}/{p.unit}
+            <b>{en ? "Budget" : "Anggaran"}</b> USD {p.price}–{p.maxPrice}/
+            {p.unit}
           </span>
           <span>
-            <b>Ship to</b> {p.country}
+            <b>{en ? "Ship to" : "Tujuan"}</b> {p.country}
           </span>
         </div>
         <a href="/buyer/brief" className="text-link">
-          Edit brief <span aria-hidden="true">→</span>
+          {en ? "Edit brief" : "Ubah brief"} <span aria-hidden="true">→</span>
         </a>
       </div>
 
@@ -165,8 +200,12 @@ export default function SupplierCatalog({
         <div className="search">
           <Search aria-hidden="true" />
           <input
-            aria-label="Search suppliers"
-            placeholder="Search supplier, product or HS…"
+            aria-label={en ? "Search suppliers" : "Cari pemasok"}
+            placeholder={
+              en
+                ? "Search supplier, product or HS…"
+                : "Cari pemasok, produk, atau HS…"
+            }
             value={query}
             onChange={(e) => {
               setQuery(e.target.value);
@@ -176,7 +215,9 @@ export default function SupplierCatalog({
         </div>
         <label className="sort" htmlFor="supplier-sort">
           <SlidersHorizontal aria-hidden="true" />
-          <span className="sr-only">Sort suppliers</span>
+          <span className="sr-only">
+            {en ? "Sort suppliers" : "Urutkan pemasok"}
+          </span>
           <select
             id="supplier-sort"
             value={sort}
@@ -184,14 +225,22 @@ export default function SupplierCatalog({
               setSort(e.target.value as "score" | "name" | "price")
             }
           >
-            <option value="score">Best match</option>
-            <option value="name">Name A–Z</option>
-            <option value="price">Lowest FOB</option>
+            <option value="score">
+              {en ? "Best match" : "Skor tertinggi"}
+            </option>
+            <option value="name">{en ? "Name A–Z" : "Nama A–Z"}</option>
+            <option value="price">
+              {en ? "Lowest FOB" : "FOB terendah"}
+            </option>
           </select>
         </label>
       </div>
 
-      <div className="filter-chips" role="group" aria-label="Supplier filters">
+      <div
+        className="filter-chips"
+        role="group"
+        aria-label={en ? "Supplier filters" : "Filter pemasok"}
+      >
         <button
           type="button"
           className="filter-chip"
@@ -201,7 +250,7 @@ export default function SupplierCatalog({
             setShown(6);
           }}
         >
-          All suppliers
+          {en ? "All suppliers" : "Semua pemasok"}
         </button>
         {chips.map((c) => (
           <button
@@ -216,7 +265,7 @@ export default function SupplierCatalog({
         ))}
         {(filters.length > 0 || query) && (
           <button type="button" className="filter-chip clear" onClick={clear}>
-            Clear all
+            {en ? "Clear all" : "Hapus filter"}
           </button>
         )}
       </div>
@@ -224,29 +273,40 @@ export default function SupplierCatalog({
       {!rows.length && (
         <EmptyState
           icon={<Search />}
-          title="No supplier has listed a product yet"
+          title={
+            en
+              ? "No supplier has listed a product yet"
+              : "Belum ada pemasok yang mencantumkan produk"
+          }
           action={
             <a className="btn" href="/buyer/brief">
-              Update brief <ArrowRight />
+              {en ? "Update brief" : "Perbarui brief"} <ArrowRight />
             </a>
           }
         >
-          Your brief is saved. Suppliers appear here as soon as they publish a
-          product.
+          {en
+            ? "Your brief is saved. Suppliers appear here as soon as they publish a product."
+            : "Brief Anda tersimpan. Pemasok akan muncul di sini segera setelah mereka memublikasikan produk."}
         </EmptyState>
       )}
 
       {rows.length > 0 && !filtered.length && (
         <EmptyState
           icon={<Search />}
-          title="No supplier matches these filters"
+          title={
+            en
+              ? "No supplier matches these filters"
+              : "Tidak ada pemasok yang sesuai filter"
+          }
           action={
             <button type="button" className="btn" onClick={clear}>
-              Clear filters
+              {en ? "Clear filters" : "Hapus filter"}
             </button>
           }
         >
-          Try removing a filter or searching for a different HS code.
+          {en
+            ? "Try removing a filter or searching for a different HS code."
+            : "Coba hapus salah satu filter atau cari dengan kode HS lain."}
         </EmptyState>
       )}
 
@@ -270,7 +330,7 @@ export default function SupplierCatalog({
                     {sourceBadge(account)}
                   </div>
                   <p>
-                    {q.country} · {sectorName(q.sector)}
+                    {q.country} · {sectorName(q.sector, en)}
                   </p>
                 </div>
                 <Ring
@@ -278,8 +338,12 @@ export default function SupplierCatalog({
                   size={64}
                   stroke={6}
                   suffix=""
-                  caption="score"
-                  ariaLabel={`Match score ${total} of 100`}
+                  caption={en ? "score" : "skor"}
+                  ariaLabel={
+                    en
+                      ? `Match score ${total} of 100`
+                      : `Skor kecocokan ${total} dari 100`
+                  }
                 />
               </div>
               <h4 className="supplier-product">{q.product}</h4>
@@ -288,8 +352,12 @@ export default function SupplierCatalog({
                 className="supplier-rating"
                 aria-label={
                   rating
-                    ? `Rated ${rating.average} of 5 from ${rating.count} reviews`
-                    : "No reviews yet"
+                    ? en
+                      ? `Rated ${rating.average} of 5 from ${rating.count} reviews`
+                      : `Rating ${rating.average} dari 5 berdasarkan ${rating.count} ulasan`
+                    : en
+                      ? "No reviews yet"
+                      : "Belum ada ulasan"
                 }
               >
                 <Star aria-hidden="true" />
@@ -298,11 +366,16 @@ export default function SupplierCatalog({
                     <b>{rating.average.toFixed(1)}</b>
                     <span>
                       ({rating.count}{" "}
-                      {rating.count === 1 ? "review" : "reviews"})
+                      {en
+                        ? rating.count === 1
+                          ? "review"
+                          : "reviews"
+                        : "ulasan"}
+                      )
                     </span>
                   </>
                 ) : (
-                  <span>No reviews yet</span>
+                  <span>{en ? "No reviews yet" : "Belum ada ulasan"}</span>
                 )}
               </p>
               <div className="component-bars">
@@ -323,7 +396,7 @@ export default function SupplierCatalog({
                   <b>FOB</b> USD {q.price}/{q.unit}
                 </span>
                 <span>
-                  <b>Capacity</b> {q.volume} {q.unit}
+                  <b>{en ? "Capacity" : "Kapasitas"}</b> {q.volume} {q.unit}
                 </span>
               </div>
               <div className="supplier-actions">
@@ -334,7 +407,7 @@ export default function SupplierCatalog({
                     disabled={!checked && picked.length >= 3}
                     onChange={() => togglePick(account.id)}
                   />
-                  Compare
+                  {en ? "Compare" : "Bandingkan"}
                 </label>
                 <button
                   type="button"
@@ -342,7 +415,7 @@ export default function SupplierCatalog({
                   disabled={busy}
                   onClick={() => consult(account.id)}
                 >
-                  Consult <ArrowRight />
+                  {en ? "Consult" : "Konsultasi"} <ArrowRight />
                 </button>
               </div>
             </article>
@@ -353,7 +426,9 @@ export default function SupplierCatalog({
       {filtered.length > 0 && (
         <div className="catalog-foot">
           <p>
-            Showing {visible.length} of {filtered.length} suppliers
+            {en
+              ? `Showing ${visible.length} of ${filtered.length} suppliers`
+              : `Menampilkan ${visible.length} dari ${filtered.length} pemasok`}
           </p>
           {shown < filtered.length && (
             <button
@@ -361,21 +436,27 @@ export default function SupplierCatalog({
               className="btn ghost"
               onClick={() => setShown(shown + 6)}
             >
-              Load more
+              {en ? "Load more" : "Muat lebih banyak"}
             </button>
           )}
         </div>
       )}
 
       {picked.length > 0 && (
-        <div className="compare-tray" role="region" aria-label="Compare suppliers">
+        <div
+          className="compare-tray"
+          role="region"
+          aria-label={en ? "Compare suppliers" : "Bandingkan pemasok"}
+        >
           <div className="tray-chips">
             {chosen.map((r) => (
               <span className="tray-chip" key={r.account.id}>
                 {r.account.name}
                 <button
                   type="button"
-                  aria-label={`Remove ${r.account.name}`}
+                  aria-label={
+                    en ? `Remove ${r.account.name}` : `Hapus ${r.account.name}`
+                  }
                   onClick={() => togglePick(r.account.id)}
                 >
                   <X aria-hidden="true" />
@@ -389,7 +470,7 @@ export default function SupplierCatalog({
               className="tray-clear"
               onClick={() => setPicked([])}
             >
-              Clear
+              {en ? "Clear" : "Bersihkan"}
             </button>
             <button
               type="button"
@@ -397,7 +478,8 @@ export default function SupplierCatalog({
               disabled={picked.length < 2}
               onClick={() => dialog.current?.showModal()}
             >
-              Compare ({picked.length}) <ArrowRight />
+              {en ? `Compare (${picked.length})` : `Bandingkan (${picked.length})`}{" "}
+              <ArrowRight />
             </button>
           </div>
         </div>
@@ -411,11 +493,11 @@ export default function SupplierCatalog({
         }}
       >
         <div className="between">
-          <h2>Compare suppliers</h2>
+          <h2>{en ? "Compare suppliers" : "Bandingkan pemasok"}</h2>
           <button
             type="button"
             className="icon-btn"
-            aria-label="Close"
+            aria-label={en ? "Close" : "Tutup"}
             onClick={() => dialog.current?.close()}
           >
             <X />
@@ -425,7 +507,7 @@ export default function SupplierCatalog({
           <table>
             <thead>
               <tr>
-                <th scope="col">Attribute</th>
+                <th scope="col">{en ? "Attribute" : "Atribut"}</th>
                 {chosen.map((r) => (
                   <th scope="col" key={r.account.id}>
                     {r.account.name}

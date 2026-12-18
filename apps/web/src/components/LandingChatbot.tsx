@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
-  MessageSquareText,
   RotateCcw,
   SendHorizontal,
   X,
 } from "lucide-react";
+import "@/app/(public)/landing-chat.css";
 
 interface AssistantSource {
   id: string;
@@ -99,7 +99,208 @@ const SECTION_PROMPTS_EN: Record<SectionKey, string[]> = {
   ],
 };
 
-export default function LandingChatbot({ en }: { en: boolean }) {
+const WORKSPACE_PROMPTS_UMKM_ID: Record<string, string[]> = {
+  "": [
+    "Bagaimana cara menaikkan skor kesiapan ekspor produk saya?",
+    "Bagaimana cara menghitung harga FOB dalam USD?",
+    "Apa arti skor kecocokan 0–100 dengan pembeli?",
+  ],
+  kesiapan: [
+    "Bagaimana cara menghitung harga FOB dalam USD?",
+    "Bagaimana aturan kode HS 6 digit di Exportara?",
+    "Sertifikasi apa saja yang sering diminta pembeli luar negeri?",
+  ],
+  pembeli: [
+    "Apa arti skor kecocokan 0–100?",
+    "Bagaimana aturan kode HS 6 digit di Exportara?",
+    "Dokumen apa saja yang disiapkan sebelum kirim penawaran?",
+  ],
+  penawaran: [
+    "Apa arti tiap status penawaran di Exportara?",
+    "Dokumen apa saja yang disiapkan untuk penawaran?",
+    "Bagaimana alur kesepakatan deal di ruang konsultasi?",
+  ],
+  dokumen: [
+    "Apa perbedaan Spec Sheet dan Proforma Invoice?",
+    "Bagaimana cara menghitung harga FOB dalam USD?",
+    "Dokumen apa saja yang disiapkan sebelum kirim penawaran?",
+  ],
+  pasar: [
+    "5 negara tujuan ekspor kopi terbesar?",
+    "5 negara tujuan ekspor furnitur kayu terbesar?",
+    "Bagaimana cara membaca data riset pasar HS di halaman Pasar?",
+  ],
+  chat: [
+    "Bagaimana alur konsultasi dan kesepakatan deal dengan pembeli?",
+    "Dokumen apa saja yang disiapkan sebelum kirim penawaran?",
+    "Apakah Exportara memproses pembayaran transaksi?",
+  ],
+};
+
+const WORKSPACE_PROMPTS_UMKM_EN: Record<string, string[]> = {
+  "": [
+    "How can I improve my export readiness score?",
+    "How is the FOB export price calculated in USD?",
+    "How does the 0–100 buyer matching score work?",
+  ],
+  kesiapan: [
+    "How is the FOB export price calculated in USD?",
+    "How do 6-digit HS codes work in Exportara?",
+    "Which export certifications do international buyers ask for?",
+  ],
+  pembeli: [
+    "How does the 0–100 matching score work?",
+    "How do 6-digit HS codes affect matching?",
+    "What documents are generated before sending an offer?",
+  ],
+  penawaran: [
+    "What does each proposal status mean?",
+    "What documents are attached to an export offer?",
+    "How do deal agreements work in consultations?",
+  ],
+  dokumen: [
+    "What is the difference between a Spec Sheet and Proforma Invoice?",
+    "How is the FOB export price calculated in USD?",
+    "What export documents does Exportara prepare?",
+  ],
+  pasar: [
+    "Top 5 export markets for Indonesian coffee?",
+    "Top 5 export markets for wooden furniture?",
+    "How do I read the HS market research data?",
+  ],
+  chat: [
+    "How do deal agreements and buyer consultations work?",
+    "What documents are prepared for an offer?",
+    "Is Exportara a checkout marketplace?",
+  ],
+};
+
+const WORKSPACE_PROMPTS_BUYER_ID: Record<string, string[]> = {
+  "": [
+    "Apa arti skor kecocokan 0–100?",
+    "Bagaimana aturan kode HS 6 digit di Exportara?",
+    "Dokumen apa saja yang disiapkan Exportara?",
+  ],
+  brief: [
+    "Bagaimana cara buyer internasional membuat brief?",
+    "Bagaimana aturan kode HS 6 digit di Exportara?",
+    "Sektor produk apa saja yang didukung?",
+  ],
+  suppliers: [
+    "Apa arti skor kecocokan 0–100?",
+    "Apa perbedaan pemasok Terverifikasi dan Referensi?",
+    "5 negara tujuan ekspor terbesar dari Indonesia?",
+  ],
+  proposals: [
+    "Dokumen apa saja yang dilampirkan pada penawaran masuk?",
+    "Bagaimana alur permintaan sampel dan revisi penawaran?",
+    "Apakah Exportara memproses pembayaran transaksi?",
+  ],
+  samples: [
+    "Bagaimana alur permintaan sampel dan revisi penawaran?",
+    "Dokumen apa saja yang disiapkan Exportara?",
+    "Bagaimana cara menghitung harga FOB dalam USD?",
+  ],
+  account: [
+    "Bagaimana cara buyer internasional membuat brief?",
+    "Apa arti skor kecocokan 0–100?",
+    "Apakah Exportara memproses pembayaran transaksi?",
+  ],
+  chat: [
+    "Bagaimana alur kesepakatan deal dan ulasan pembeli?",
+    "Apa arti skor kecocokan 0–100?",
+    "Apakah Exportara memproses pembayaran transaksi?",
+  ],
+};
+
+const WORKSPACE_PROMPTS_BUYER_EN: Record<string, string[]> = {
+  "": [
+    "How does the 0–100 matching score work?",
+    "How do 6-digit HS codes affect matching?",
+    "What export documents does Exportara prepare?",
+  ],
+  brief: [
+    "How do international buyers create a sourcing brief?",
+    "How do 6-digit HS codes affect matching?",
+    "Which 8 product sectors are supported?",
+  ],
+  suppliers: [
+    "How does the 0–100 matching score work?",
+    "What is the difference between Verified and Reference suppliers?",
+    "Top export destination markets from Indonesia?",
+  ],
+  proposals: [
+    "What export documents are attached to incoming proposals?",
+    "How do sample requests and proposal revisions work?",
+    "Is Exportara a checkout marketplace?",
+  ],
+  samples: [
+    "How do sample requests and proposal revisions work?",
+    "What export documents does Exportara prepare?",
+    "How is the FOB export price calculated in USD?",
+  ],
+  account: [
+    "How do international buyers create a sourcing brief?",
+    "How does the 0–100 matching score work?",
+    "Is Exportara a checkout marketplace?",
+  ],
+  chat: [
+    "How do deal agreements and buyer reviews work in consultations?",
+    "How does the 0–100 matching score work?",
+    "Is Exportara a checkout marketplace?",
+  ],
+};
+
+function resolveActionForWorkspace(
+  action: AssistantAction | undefined,
+  workspaceRole: "umkm" | "buyer" | undefined,
+  en: boolean,
+): AssistantAction | undefined {
+  if (!action || !workspaceRole) return action;
+  const { href } = action;
+  if (href === "#steps") {
+    return workspaceRole === "buyer"
+      ? { label: en ? "Open Buyer Brief" : "Buka Brief Pembeli", href: "/buyer/brief" }
+      : { label: en ? "Open Readiness & FOB" : "Buka Kesiapan & FOB", href: "/dashboard/kesiapan" };
+  }
+  if (href === "#sectors") {
+    return workspaceRole === "buyer"
+      ? { label: en ? "Browse Suppliers" : "Lihat Pemasok", href: "/buyer/suppliers" }
+      : { label: en ? "Set Product Sector" : "Atur Sektor Produk", href: "/dashboard/kesiapan" };
+  }
+  if (href === "#faq") {
+    return {
+      label: en ? "Open Export Guide" : "Buka Panduan Ekspor",
+      href: "/panduan",
+    };
+  }
+  if (href.startsWith("/login")) {
+    const query = href.includes("?") ? href.split("?")[1] : "";
+    const params = new URLSearchParams(query);
+    const sec = params.get("sector");
+    if (workspaceRole === "umkm") {
+      return {
+        label: en ? "Open Readiness & FOB" : "Buka Kesiapan & FOB",
+        href: sec ? `/dashboard/kesiapan?sector=${sec}` : "/dashboard/kesiapan",
+      };
+    }
+    return {
+      label: en ? "Open Buyer Brief" : "Buka Brief Pembeli",
+      href: "/buyer/brief",
+    };
+  }
+  return action;
+}
+
+export default function LandingChatbot({
+  en,
+  workspaceRole,
+  workspaceTab = "",
+}: {
+  en: boolean;
+  workspaceRole?: "umkm" | "buyer";
+  workspaceTab?: string;
+}) {
   const [open, setOpen] = useState(false);
   const [onDark, setOnDark] = useState(false);
   const [section, setSection] = useState<SectionKey>("hero");
@@ -117,8 +318,12 @@ export default function LandingChatbot({ en }: { en: boolean }) {
   const inputRef = useRef<HTMLInputElement>(null);
   const bodyRef = useRef<HTMLDivElement>(null);
 
-  // Sync trigger contrast (.onDark) and contextual quick questions with current scroll section
+  // Sync trigger contrast (.onDark) and contextual quick questions on the landing page
   useEffect(() => {
+    if (workspaceRole) {
+      setOnDark(false);
+      return;
+    }
     let frame = 0;
     function inspectScroll() {
       frame = 0;
@@ -136,7 +341,6 @@ export default function LandingChatbot({ en }: { en: boolean }) {
         if (!el) continue;
         const r = el.getBoundingClientRect();
         if (r.top <= triggerY && r.bottom >= triggerY) {
-          // For .galleryPaper, check if its clip-path already expanded to bottom-right
           if (el.classList.contains("galleryPaper")) {
             const hit = document.elementFromPoint(triggerX, triggerY);
             if (hit && !el.contains(hit) && !rootRef.current?.contains(hit)) {
@@ -181,9 +385,8 @@ export default function LandingChatbot({ en }: { en: boolean }) {
       window.removeEventListener("resize", schedule);
       cancelAnimationFrame(frame);
     };
-  }, []);
+  }, [workspaceRole]);
 
-  // Scroll thread to bottom whenever messages or typing state changes
   useEffect(() => {
     if (!open) return;
     const node = bodyRef.current;
@@ -192,7 +395,6 @@ export default function LandingChatbot({ en }: { en: boolean }) {
     }
   }, [turns, busy, open]);
 
-  // Focus input on open, sync server quota, and close on Escape
   useEffect(() => {
     if (!open) return;
     let active = true;
@@ -204,7 +406,7 @@ export default function LandingChatbot({ en }: { en: boolean }) {
           setQuota({ limit: data.limit, remaining: Math.max(0, data.remaining) });
         }
       })
-      .catch(() => {});
+      .catch(() => { });
 
     const focusTimer = window.setTimeout(() => {
       inputRef.current?.focus({ preventScroll: true });
@@ -259,7 +461,11 @@ export default function LandingChatbot({ en }: { en: boolean }) {
               ? "Sorry, the export guide could not respond right now."
               : "Maaf, asisten belum dapat memuat jawaban saat ini.",
         sources: Array.isArray(data?.sources) ? data.sources : [],
-        suggestedAction: data?.suggestedAction,
+        suggestedAction: resolveActionForWorkspace(
+          data?.suggestedAction,
+          workspaceRole,
+          en,
+        ),
         scope: data?.scope,
       };
       setTurns((prev) => [...prev, botTurn]);
@@ -304,18 +510,30 @@ export default function LandingChatbot({ en }: { en: boolean }) {
     }
   }
 
+  const contextualPrompts = workspaceRole
+    ? workspaceRole === "buyer"
+      ? (en ? WORKSPACE_PROMPTS_BUYER_EN : WORKSPACE_PROMPTS_BUYER_ID)[
+          workspaceTab
+        ] ??
+        (en ? WORKSPACE_PROMPTS_BUYER_EN : WORKSPACE_PROMPTS_BUYER_ID)[""]
+      : (en ? WORKSPACE_PROMPTS_UMKM_EN : WORKSPACE_PROMPTS_UMKM_ID)[
+          workspaceTab
+        ] ?? (en ? WORKSPACE_PROMPTS_UMKM_EN : WORKSPACE_PROMPTS_UMKM_ID)[""]
+    : (en ? SECTION_PROMPTS_EN : SECTION_PROMPTS_ID)[section];
+
   const activePrompts =
-    turns.length > 0 && followUps.length > 0
-      ? followUps
-      : (en ? SECTION_PROMPTS_EN : SECTION_PROMPTS_ID)[section];
+    turns.length > 0 && followUps.length > 0 ? followUps : contextualPrompts;
 
   return (
     <aside
       ref={rootRef}
-      className={"landingChat" + (onDark ? " onDark" : "")}
+      className={
+        "landingChat" +
+        (workspaceRole ? " landingChat--workspace" : "") +
+        (onDark ? " onDark" : "")
+      }
       aria-label={en ? "Exportara Assistant" : "Asisten Exportara"}
       onClick={(e) => {
-        // Close mobile backdrop tap
         if (e.target === rootRef.current && open) setOpen(false);
       }}
     >
@@ -536,12 +754,34 @@ export default function LandingChatbot({ en }: { en: boolean }) {
         className="chatTrigger"
         aria-expanded={open}
         aria-controls="exportara-chat-panel"
+        aria-label={
+          open
+            ? en
+              ? "Close Exportara Assistant"
+              : "Tutup Asisten Exportara"
+            : en
+              ? "Ask Exportara"
+              : "Tanya Exportara"
+        }
+        title={
+          open
+            ? en
+              ? "Close assistant"
+              : "Tutup asisten"
+            : en
+              ? "Ask Exportara"
+              : "Tanya Exportara"
+        }
         onClick={() => setOpen((v) => !v)}
       >
         <span className="chatTriggerBadge" aria-hidden="true">
-          {open ? <X width={17} height={17} /> : <span className="chatTriggerMark" />}
+          {open ? (
+            <X width={18} height={18} />
+          ) : (
+            <span className="chatTriggerMark" />
+          )}
         </span>
-        <span>
+        <span className="chatTriggerLabel">
           {open
             ? en
               ? "Close assistant"
@@ -550,14 +790,6 @@ export default function LandingChatbot({ en }: { en: boolean }) {
               ? "Ask Exportara"
               : "Tanya Exportara"}
         </span>
-        {!open && (
-          <MessageSquareText
-            width={16}
-            height={16}
-            aria-hidden="true"
-            style={{ opacity: 0.72 }}
-          />
-        )}
       </button>
     </aside>
   );

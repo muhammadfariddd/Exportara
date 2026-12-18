@@ -1,6 +1,6 @@
 # EXPORTARA
 
-Exportara adalah ruang kerja ekspor dua peran (UMKM ↔ Buyer) untuk delapan sektor produk fisik UMKM: UMKM menyiapkan produk dan dokumennya, lalu mengirim penawaran ke buyer di dalam aplikasi — tanpa marketplace, keranjang, atau checkout. Beranda dan halaman Tentang tersedia dalam bahasa Indonesia dan Inggris; ruang kerja UMKM berbahasa Indonesia, sedangkan portal buyer berbahasa Inggris.
+Exportara adalah ruang kerja ekspor dua peran (UMKM ↔ Buyer) untuk delapan sektor produk fisik UMKM: UMKM menyiapkan produk dan dokumennya, lalu mengirim penawaran ke buyer di dalam aplikasi — tanpa marketplace, keranjang, atau checkout. Beranda dan halaman Tentang tersedia dalam bahasa Indonesia dan Inggris; ruang kerja UMKM dan portal buyer juga memiliki tombol bahasa ID/EN (default: UMKM berbahasa Indonesia, buyer berbahasa Inggris).
 
 Aplikasi ini dibangun dengan Next.js, TypeScript, dan Tailwind CSS (monorepo npm workspaces: `apps/web` untuk aplikasi, `packages/matching` untuk mesin pencocokan yang deterministik).
 
@@ -52,7 +52,7 @@ Enam modul yang saling terhubung, dengan skor yang selalu deterministik dan dapa
 - **Pusat dokumen** — spec sheet dan draf proforma invoice berbahasa Inggris; dokumen yang dilihat buyer adalah snapshot saat penawaran dikirim.
 - **Penawaran closed-loop & portal buyer** — pengiriman dan balasan status di dalam aplikasi (termasuk **Konsultasi** chat dan kartu **Setujui Deal** + ulasan buyer), tanpa keranjang, checkout, atau pembayaran.
 
-Fitur pendukung: galeri ekspor publik dan panduan sebagai konten/korpus pengetahuan. Mode gelap dan bilah sisi workspace yang dapat diciutkan juga sudah tersedia.
+Fitur pendukung: galeri ekspor publik dan panduan sebagai konten/korpus pengetahuan. Mode gelap, navigasi bilah atas workspace, dan bilah pintasan mengambang juga sudah tersedia.
 
 Prinsip yang menentukan keputusan desain (ringkas):
 

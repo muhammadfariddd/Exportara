@@ -1,9 +1,9 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowRight,
   ArrowLeftRight,
-  ClipboardCheck,
+  Bell,
   ClipboardList,
   FileText,
   Gauge,
@@ -14,10 +14,9 @@ import {
   LogOut,
   MessagesSquare,
   Package,
-  PanelLeftClose,
-  PanelLeftOpen,
   RefreshCw,
   Send,
+  ShieldAlert,
   Store,
   User,
   Users,
@@ -28,40 +27,49 @@ import {
   request,
   State,
   sectors,
+  english,
   questions,
   Role,
   demo,
   destination,
 } from "@/model";
-import Brand from "./ui/Brand";
 import ThemeToggle from "./ui/ThemeToggle";
 import Matches from "./Matches";
 import Profile from "./Profile";
 import Documents from "./Documents";
 import Offers from "./Offers";
-import Guide from "./Guide";
 import Markets from "./Markets";
 import Consultations from "./Consultations";
 import UmkmSummary from "./UmkmSummary";
+import BuyerSummary from "./BuyerSummary";
+import LandingChatbot from "./LandingChatbot";
 
-const tabs = {
+interface NavItem {
+  id: string;
+  titleId: string;
+  titleEn: string;
+  navId: string;
+  navEn: string;
+}
+
+const NAV_ITEMS: Record<Role, NavItem[]> = {
   umkm: [
-    ["", "Ringkasan"],
-    ["kesiapan", "Kesiapan & FOB"],
-    ["pembeli", "Pembeli"],
-    ["penawaran", "Penawaran"],
-    ["dokumen", "Dokumen"],
-    ["pasar", "Pasar"],
-    ["chat", "Konsultasi"],
+    { id: "", titleId: "Ringkasan", titleEn: "Overview", navId: "Ringkasan", navEn: "Overview" },
+    { id: "kesiapan", titleId: "Kesiapan & FOB", titleEn: "Readiness & FOB", navId: "Kesiapan & FOB", navEn: "Readiness & FOB" },
+    { id: "pembeli", titleId: "Pembeli", titleEn: "Buyers", navId: "Pembeli", navEn: "Buyers" },
+    { id: "penawaran", titleId: "Penawaran", titleEn: "Proposals", navId: "Penawaran", navEn: "Proposals" },
+    { id: "dokumen", titleId: "Dokumen", titleEn: "Documents", navId: "Dokumen", navEn: "Documents" },
+    { id: "pasar", titleId: "Pasar", titleEn: "Markets", navId: "Pasar", navEn: "Markets" },
+    { id: "chat", titleId: "Konsultasi", titleEn: "Consultations", navId: "Konsultasi", navEn: "Consultations" },
   ],
   buyer: [
-    ["", "Overview"],
-    ["brief", "Buyer brief"],
-    ["suppliers", "Suppliers"],
-    ["proposals", "Incoming proposals"],
-    ["samples", "Samples"],
-    ["account", "Account"],
-    ["chat", "Consultations"],
+    { id: "", titleId: "Ringkasan", titleEn: "Overview", navId: "Ringkasan", navEn: "Overview" },
+    { id: "brief", titleId: "Brief pembeli", titleEn: "Buyer brief", navId: "Brief pembeli", navEn: "Buyer brief" },
+    { id: "suppliers", titleId: "Pemasok", titleEn: "Suppliers", navId: "Pemasok", navEn: "Suppliers" },
+    { id: "proposals", titleId: "Penawaran masuk", titleEn: "Incoming proposals", navId: "Penawaran", navEn: "Proposals" },
+    { id: "samples", titleId: "Sampel", titleEn: "Samples", navId: "Sampel", navEn: "Samples" },
+    { id: "account", titleId: "Akun", titleEn: "Account", navId: "Akun", navEn: "Account" },
+    { id: "chat", titleId: "Konsultasi", titleEn: "Consultations", navId: "Konsultasi", navEn: "Consultations" },
   ],
 };
 
@@ -70,56 +78,125 @@ const tabIcons = {
   buyer: [LayoutDashboard, ClipboardList, Store, Inbox, Package, User, MessagesSquare],
 };
 
-const subtitles: Record<Role, Record<string, string>> = {
+// 4 core quick shortcuts + ThemeToggle = 5 circular icons in the floating dark dock
+// (vertical on desktop left edge, horizontal centered floating pill on mobile/tablet).
+const DOCK_INDICES = [0, 1, 2, 6];
+
+const subtitles: Record<Role, Record<string, [string, string]>> = {
   umkm: {
-    "": "Kelola profil, pembeli dan penawaran ekspor.",
-    kesiapan: "Lengkapi data produk dan hitung estimasi FOB.",
-    pembeli: "Pembeli yang cocok dengan produkmu.",
-    penawaran: "Penawaran yang kamu kirim.",
-    dokumen: "Dokumen ekspor siap cetak.",
-    pasar: "Data pasar dan kebutuhan pembeli.",
-    chat: "Diskusi dengan pembeli.",
+    "": [
+      "Pantau kesiapan ekspor, pembeli cocok, dan aktivitas penawaran.",
+      "Track export readiness, matched buyers, and proposal activity.",
+    ],
+    kesiapan: [
+      "Lengkapi data produk dan hitung estimasi harga FOB.",
+      "Complete product details and calculate estimated FOB pricing.",
+    ],
+    pembeli: [
+      "Pembeli internasional yang cocok dengan profil produkmu.",
+      "International buyers matched to your product profile.",
+    ],
+    penawaran: [
+      "Penawaran ekspor yang telah kamu kirim beserta statusnya.",
+      "Export proposals you have sent and their current status.",
+    ],
+    dokumen: [
+      "Lembar spesifikasi dan draf proforma invoice siap cetak.",
+      "Print-ready product specifications and draft proforma invoices.",
+    ],
+    pasar: [
+      "Riset nilai ekspor dan negara tujuan berdasarkan kode HS.",
+      "Export value and top destination markets by HS code.",
+    ],
+    chat: [
+      "Ruang negosiasi dan kesepakatan deal dengan pembeli.",
+      "Direct negotiations and deal agreements with buyers.",
+    ],
   },
   buyer: {
-    "": "Your sourcing workspace.",
-    brief: "Your company and sourcing brief.",
-    suppliers: "Suppliers matched to your brief.",
-    proposals: "Incoming proposals.",
-    samples: "Requested samples.",
-    account: "Account details.",
-    chat: "Consultations with suppliers.",
+    "": [
+      "Pantau pemasok Indonesia yang cocok, penawaran masuk, dan sampel.",
+      "Monitor matched Indonesian suppliers, proposals, and sample evaluations.",
+    ],
+    brief: [
+      "Atur kebutuhan perusahaan, kode HS, dan rentang harga FOB target.",
+      "Define your company requirements, HS code, and target FOB range.",
+    ],
+    suppliers: [
+      "Pemasok terverifikasi dan referensi berdasarkan kecocokan brief Anda.",
+      "Verified and reference suppliers ranked against your brief.",
+    ],
+    proposals: [
+      "Tinjau penawaran pemasok, minta sampel, atau kirim catatan revisi.",
+      "Review supplier offers, request samples, or send feedback.",
+    ],
+    samples: [
+      "Pantau penawaran yang sedang dalam tahap evaluasi sampel.",
+      "Track proposals with active sample evaluations.",
+    ],
+    account: [
+      "Detail akun perusahaan dan konfigurasi brief pengadaan aktif.",
+      "Your company account and active sourcing configuration.",
+    ],
+    chat: [
+      "Negosiasi langsung, kesepakatan deal, dan ulasan pemasok.",
+      "Direct negotiations, deal agreements, and supplier reviews.",
+    ],
   },
 };
 
+function initialsFrom(name?: string) {
+  return (
+    (name ?? "")
+      .split(/\s+/)
+      .map((w) => w[0])
+      .slice(0, 2)
+      .join("")
+      .toUpperCase() || "EX"
+  );
+}
+
 export default function Workspace({ role, tab }: { role: Role; tab: string }) {
-  const en = role === "buyer",
+  const isBuyer = role === "buyer",
     base = destination(role);
+  const [en, setEn] = useState(isBuyer);
   const [state, setState] = useState<State>(),
     [busy, setBusy] = useState(false),
     [error, setError] = useState(""),
-    // Server and first client render are always expanded; the pre-paint
-    // script in the root layout has already applied a saved collapsed
-    // preference via <html data-rail>, so syncing here cannot mismatch.
-    [collapsed, setCollapsed] = useState(false);
+    [profileOpen, setProfileOpen] = useState(false);
+
+  const profileMenuRef = useRef<HTMLDivElement>(null);
+  const langKey = `exportara-ws-lang-${role}`;
+
   useEffect(() => {
-    if (document.documentElement.dataset.rail === "collapsed")
-      setCollapsed(true);
-  }, []);
-  function toggleRail() {
-    const next = !collapsed;
-    setCollapsed(next);
-    document.documentElement.dataset.rail = next ? "collapsed" : "expanded";
     try {
-      localStorage.setItem("exportara-rail", next ? "collapsed" : "expanded");
+      const saved = localStorage.getItem(langKey);
+      if (saved === "en" || saved === "id") {
+        setEn(saved === "en");
+      } else {
+        setEn(isBuyer);
+      }
     } catch {
-      // Storage may be unavailable; the rail still toggles for this page.
+      setEn(isBuyer);
     }
+  }, [isBuyer, langKey]);
+
+  function changeLang(next: boolean) {
+    setEn(next);
+    try {
+      localStorage.setItem(langKey, next ? "en" : "id");
+    } catch {}
   }
-  const items = tabs[role],
-    index = items.findIndex(([id]) => id === tab);
-  const href = (i: number) => base + (i ? "/" + items[i][0] : "");
+
+  const items = NAV_ITEMS[role],
+    index = items.findIndex((item) => item.id === tab);
+  const href = (i: number) => base + (i ? "/" + items[i].id : "");
+
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "id";
+  }, [en]);
+
+  useEffect(() => {
     let alive = true;
     async function load() {
       try {
@@ -148,13 +225,32 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
           }, 10000)
         : undefined;
     document
-      .querySelector("nav [aria-current]")
+      .querySelector(".ws-topnav [aria-current='page']")
       ?.scrollIntoView({ inline: "center", block: "nearest" });
     return () => {
       alive = false;
       clearInterval(timer);
     };
-  }, [index, role, en]);
+  }, [index, role]);
+
+  useEffect(() => {
+    if (!profileOpen) return;
+    function onPointerDown(e: PointerEvent) {
+      if (!profileMenuRef.current?.contains(e.target as Node)) {
+        setProfileOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setProfileOpen(false);
+    }
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [profileOpen]);
+
   async function consult(id: string) {
     setBusy(true);
     setError("");
@@ -166,6 +262,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
       setBusy(false);
     }
   }
+
   async function submit(data: object, to: string) {
     setBusy(true);
     setError("");
@@ -177,6 +274,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
       setBusy(false);
     }
   }
+
   const profile = state?.me.profile;
   const ready = profile && readiness(questions(profile.sector), profile.checks);
   const target = state
@@ -187,307 +285,533 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
   const attention = state
     ? state.offers.filter((o) => o.status !== "Declined").length
     : 0;
+
+  const firstActionTitle = en ? items[1].titleEn : items[1].titleId;
   const setup = (
-    <div className="surface">
-      <h2>{en ? "What are you looking for?" : "Apa produkmu?"}</h2>
+    <div className="panel empty-setup">
+      <span className="eyebrow">
+        {en ? "Workspace onboarding" : "Langkah awal"}
+      </span>
+      <h2>
+        {isBuyer
+          ? en
+            ? "What are you looking for?"
+            : "Produk apa yang Anda cari?"
+          : en
+            ? "What is your flagship product?"
+            : "Apa produk unggulanmu?"}
+      </h2>
       <p>
-        {en
-          ? "Add a brief to find matching suppliers."
-          : "Isi profil produk untuk memeriksa kesiapan dan mencari pembeli."}
+        {isBuyer
+          ? en
+            ? "Add a sourcing brief with your target HS code, volume, and FOB budget to rank matching Indonesian suppliers."
+            : "Tambahkan brief pengadaan dengan kode HS, volume, dan rentang harga FOB target untuk memeringkat pemasok Indonesia."
+          : en
+            ? "Fill in your product profile to check export readiness, estimate FOB pricing, and match with international buyers."
+            : "Isi profil produk untuk memeriksa skor kesiapan ekspor, menghitung harga FOB, dan mencari pembeli internasional."}
       </p>
       <a className="btn" href={href(1)}>
-        {items[1][1]}
+        {firstActionTitle}
         <ArrowRight />
       </a>
     </div>
   );
-  const page = items[index]?.[1] || "404";
+
+  const currentItem = items[index];
+  const page = currentItem ? (en ? currentItem.titleEn : currentItem.titleId) : "404";
+  const subtitlePair = subtitles[role][tab];
+  const pageSubtitle = subtitlePair ? (en ? subtitlePair[1] : subtitlePair[0]) : "";
+  const sectorIdx = profile
+    ? sectors.findIndex((s) => s.id === profile.sector)
+    : -1;
+  const buyerSectorName =
+    sectorIdx >= 0
+      ? en
+        ? english[sectorIdx]
+        : sectors[sectorIdx].label_id
+      : profile?.sector ?? "—";
+
   return (
-    <main className="workspace">
-      <aside className="rail" aria-label={en ? "Workspace" : "Ruang kerja"}>
-        <div className="rail-brand">
-          <Brand />
-          <a href="/" className="rail-brand-name" aria-label="Exportara">
-            EXPORTARA
-          </a>
-        </div>
-        <button
-          type="button"
-          className="rail-toggle"
-          aria-expanded={!collapsed}
-          aria-controls="workspace-rail"
-          aria-label={
-            collapsed
-              ? en
-                ? "Expand sidebar"
-                : "Perluas bilah sisi"
-              : en
-                ? "Collapse sidebar"
-                : "Ciutkan bilah sisi"
-          }
-          title={
-            collapsed
-              ? en
-                ? "Expand sidebar"
-                : "Perluas bilah sisi"
-              : en
-                ? "Collapse sidebar"
-                : "Ciutkan bilah sisi"
-          }
-          onClick={toggleRail}
-        >
-          <PanelLeftClose
-            aria-hidden="true"
-            className="rail-toggle-icon rail-icon-close"
-          />
-          <PanelLeftOpen
-            aria-hidden="true"
-            className="rail-toggle-icon rail-icon-open"
-          />
-          <span className="rail-toggle-label">
-            {en ? "Collapse" : "Ciutkan"}
-          </span>
-        </button>
-        <p className="rail-section">
-          {en ? "Buyer workspace" : "Ruang kerja UMKM"}
-        </p>
-        <nav className="rail-nav" id="workspace-rail" aria-label={en ? "Sections" : "Menu"}>
-          {items.map(([id, name], i) => {
-            const Icon = tabIcons[role][i];
-            const count =
-              id === (en ? "proposals" : "penawaran") && attention > 0
-                ? attention
-                : 0;
-            return (
-              <a
-                key={id}
-                aria-current={tab === id ? "page" : undefined}
-                aria-label={count ? `${name}, ${count}` : name}
-                title={name}
-                href={href(i)}
-              >
-                <Icon aria-hidden="true" />
-                <span className="rail-label">{name}</span>
-                {count > 0 && <b className="rail-count">{count}</b>}
-              </a>
-            );
-          })}
-        </nav>
-        <div className="rail-foot">
-          <div className="identity">
-            <span className="avatar" aria-hidden="true">
-              {(state?.me.name ?? "")
-                .split(/\s+/)
-                .map((w) => w[0])
-                .slice(0, 2)
-                .join("")
-                .toUpperCase() || "EX"}
+    <div className="workspace-shell">
+      <header className="ws-topbar">
+        <div className="ws-topbar-inner">
+          <a href="/" className="ws-brand" aria-label="Exportara">
+            <span className="ws-brand-tile" aria-hidden="true">
+              <i />
             </span>
-            <div className="rail-id-text">
-              <strong>{state?.me.name ?? "Exportara"}</strong>
-              <small>
-                {en ? "Buyer / Importer" : "UMKM / Eksportir"}
-                {state?.demo && (en ? " · Sample" : " · Simulasi")}
-              </small>
+            <span className="ws-brand-wordmark">Exportara</span>
+          </a>
+
+          <nav
+            className="ws-topnav"
+            aria-label={en ? "Workspace sections" : "Navigasi ruang kerja"}
+          >
+            {items.map((item, i) => {
+              const Icon = tabIcons[role][i];
+              const label = en ? item.navEn : item.navId;
+              const fullTitle = en ? item.titleEn : item.titleId;
+              const count =
+                item.id === (isBuyer ? "proposals" : "penawaran") &&
+                attention > 0
+                  ? attention
+                  : 0;
+              return (
+                <a
+                  key={item.id}
+                  href={href(i)}
+                  aria-current={tab === item.id ? "page" : undefined}
+                  aria-label={count ? `${fullTitle}, ${count}` : fullTitle}
+                >
+                  <Icon aria-hidden="true" />
+                  <span>{label}</span>
+                  {count > 0 && <b className="ws-nav-count">{count}</b>}
+                </a>
+              );
+            })}
+          </nav>
+
+          <div className="ws-actions">
+            {state?.demo && (
+              <button
+                type="button"
+                className="ws-switch-pill"
+                onClick={() => demo(isBuyer ? "umkm" : "buyer")}
+                title={
+                  isBuyer
+                    ? en
+                      ? "Switch to UMKM workspace"
+                      : "Beralih ke ruang kerja UMKM"
+                    : en
+                      ? "Switch to Buyer workspace"
+                      : "Beralih ke ruang kerja Pembeli"
+                }
+              >
+                <ArrowLeftRight aria-hidden="true" />
+                <span>
+                  {isBuyer
+                    ? en
+                      ? "Continue as UMKM"
+                      : "Lanjut sebagai UMKM"
+                    : en
+                      ? "Continue as Buyer"
+                      : "Lanjut sebagai Pembeli"}
+                </span>
+              </button>
+            )}
+
+            <div
+              className="ws-lang-switch"
+              role="group"
+              aria-label={en ? "Language" : "Bahasa"}
+            >
+              <button
+                type="button"
+                aria-pressed={!en}
+                onClick={() => changeLang(false)}
+              >
+                ID
+              </button>
+              <button
+                type="button"
+                aria-pressed={en}
+                onClick={() => changeLang(true)}
+              >
+                EN
+              </button>
+            </div>
+
+            <a
+              href={href(3)}
+              className="ws-circle-btn ws-bell-btn"
+              aria-label={
+                isBuyer
+                  ? en
+                    ? `Incoming proposals (${attention})`
+                    : `Penawaran masuk (${attention})`
+                  : en
+                    ? `Active proposals (${attention})`
+                    : `Penawaran aktif (${attention})`
+              }
+              title={en ? "Proposals" : "Penawaran"}
+            >
+              <Bell aria-hidden="true" />
+              {attention > 0 && <i className="ws-bell-dot" aria-hidden="true" />}
+            </a>
+
+            <div className="ws-profile-wrap" ref={profileMenuRef}>
+              <button
+                type="button"
+                className="ws-circle-btn ws-avatar-btn"
+                aria-expanded={profileOpen}
+                aria-haspopup="menu"
+                aria-label={
+                  state?.me.name
+                    ? `${state.me.name} (${en ? "Account menu" : "Menu akun"})`
+                    : en
+                      ? "Account menu"
+                      : "Menu akun"
+                }
+                onClick={() => setProfileOpen((v) => !v)}
+              >
+                {state ? (
+                  <span className="ws-avatar-initials">
+                    {initialsFrom(state.me.name)}
+                  </span>
+                ) : (
+                  <User aria-hidden="true" />
+                )}
+              </button>
+
+              {profileOpen && (
+                <div className="ws-popover" role="menu">
+                  <div className="ws-popover-head">
+                    <span className="avatar" aria-hidden="true">
+                      {initialsFrom(state?.me.name)}
+                    </span>
+                    <div>
+                      <strong>{state?.me.name ?? "Exportara"}</strong>
+                      <small>
+                        {isBuyer
+                          ? en
+                            ? "Buyer / Importer"
+                            : "Pembeli / Importir"
+                          : en
+                            ? "UMKM / Exporter"
+                            : "UMKM / Eksportir"}
+                        {state?.demo ? (en ? " · Sample" : " · Simulasi") : ""}
+                      </small>
+                    </div>
+                  </div>
+                  <div className="ws-popover-links">
+                    <a
+                      role="menuitem"
+                      href={isBuyer ? href(5) : href(1)}
+                      onClick={() => setProfileOpen(false)}
+                    >
+                      <User aria-hidden="true" />
+                      <span>
+                        {isBuyer
+                          ? en
+                            ? "Account & brief"
+                            : "Akun & brief"
+                          : en
+                            ? "Profile & readiness"
+                            : "Profil & Kesiapan"}
+                      </span>
+                    </a>
+                    {state?.demo && (
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={() => {
+                          setProfileOpen(false);
+                          void demo(isBuyer ? "umkm" : "buyer");
+                        }}
+                      >
+                        <ArrowLeftRight aria-hidden="true" />
+                        <span>
+                          {isBuyer
+                            ? en
+                              ? "Continue as UMKM"
+                              : "Lanjut sebagai UMKM"
+                            : en
+                              ? "Continue as Buyer"
+                              : "Lanjut sebagai Pembeli"}
+                        </span>
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      role="menuitem"
+                      className="ws-logout-item"
+                      disabled={busy || !state}
+                      onClick={() => {
+                        setProfileOpen(false);
+                        void submit({ action: "logout" }, "/");
+                      }}
+                    >
+                      <LogOut aria-hidden="true" />
+                      <span>{en ? "Log out" : "Keluar"}</span>
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
-      </aside>
-      <div className="workspace-main">
-        <header className="ws-head">
-          <div className="between ws-top">
-            <p className="breadcrumb">
-              <a href="/">Workspace</a> <span aria-hidden="true">/</span>{" "}
-              <span>{page}</span>
-            </p>
-            <div className="ws-utils">
-              <ThemeToggle />
-              {state?.demo && (
-                <button
-                  className="swap"
-                  onClick={() => demo(en ? "umkm" : "buyer")}
-                >
-                  <ArrowLeftRight />
-                  {en ? "Demo UMKM" : "Demo Buyer"}
-                </button>
-              )}
-              <button
-                className="icon-btn"
-                aria-label={en ? "Log out" : "Keluar"}
-                onClick={() => submit({ action: "logout" }, "/")}
-                disabled={busy || !state}
-              >
-                <LogOut />
-              </button>
-            </div>
-          </div>
-          <div className="ws-title">
-            <h1>{page}</h1>
-            <p>{subtitles[role][tab] ?? ""}</p>
-          </div>
-        </header>
-        <div className="ws-body">
-          {error && (
-            <p role="alert">
-              {error}{" "}
-              <button aria-label="Reload" onClick={() => location.reload()}>
-                <RefreshCw />
-              </button>
-            </p>
-          )}
-          {!state && !error && (
-            <div className="surface" aria-busy="true">
-              <div className="skeleton" aria-hidden="true">
-                <span style={{ width: "45%" }} />
-                <span style={{ width: "85%" }} />
-                <span style={{ width: "70%" }} />
+      </header>
+
+      <nav
+        className="ws-side-dock"
+        aria-label={en ? "Quick navigation" : "Navigasi cepat"}
+      >
+        {DOCK_INDICES.map((i) => {
+          const item = items[i];
+          const Icon = tabIcons[role][i];
+          const title = en ? item.titleEn : item.titleId;
+          return (
+            <a
+              key={item.id}
+              href={href(i)}
+              className="ws-dock-btn"
+              aria-current={tab === item.id ? "page" : undefined}
+              aria-label={title}
+              title={title}
+            >
+              <Icon aria-hidden="true" />
+            </a>
+          );
+        })}
+        <ThemeToggle className="ws-dock-btn ws-dock-theme" />
+      </nav>
+
+      <main className="workspace">
+        <div className="workspace-main">
+          <header className="ws-head">
+            <div className="ws-title-row">
+              <div className="ws-title">
+                <h1>{page}</h1>
+                <p>{pageSubtitle}</p>
+              </div>
+              <div className="ws-head-badges">
+                <span className="ws-role-pill">
+                  <i aria-hidden="true" />
+                  {isBuyer ? (en ? "Buyer" : "Pembeli") : "UMKM"}
+                  {state?.demo && (
+                    <small>{en ? "· Sample" : "· Simulasi"}</small>
+                  )}
+                </span>
               </div>
             </div>
-          )}
-          {state && (
-            <>
-              {state.referenceError && (
-                <p role="alert">
-                  {en
-                    ? "Check the reference CSV file."
-                    : "Periksa format CSV profil referensi."}
-                </p>
-              )}
-              {index === 0 &&
-                (profile ? (
-                  en ? (
-                    <div className="overview surface">
-                      <img
-                        src={
-                          sectors.find((s) => s.id === profile.sector)!.image
-                        }
-                        alt=""
+          </header>
+
+          <div className="ws-body">
+            {error && (
+              <p role="alert">
+                {error}{" "}
+                <button aria-label="Reload" onClick={() => location.reload()}>
+                  <RefreshCw />
+                </button>
+              </p>
+            )}
+            {!state && !error && (
+              <div className="panel" aria-busy="true">
+                <div className="skeleton" aria-hidden="true">
+                  <span style={{ width: "45%" }} />
+                  <span style={{ width: "85%" }} />
+                  <span style={{ width: "70%" }} />
+                </div>
+              </div>
+            )}
+            {state && (
+              <>
+                {state.referenceError && (
+                  <p role="alert">
+                    {en
+                      ? "Check the reference CSV file."
+                      : "Periksa format CSV profil referensi."}
+                  </p>
+                )}
+
+                {index === 0 &&
+                  (profile ? (
+                    isBuyer ? (
+                      <BuyerSummary
+                        state={state}
+                        href={href}
+                        consult={consult}
+                        busy={busy}
+                        en={en}
                       />
-                      <div>
-                        <div className="eyebrow">Your brief</div>
-                        <h2>{profile.product}</h2>
-                        <p>
-                          {profile.volume} {profile.unit} · USD {profile.price}–
-                          {profile.maxPrice} / {profile.unit}
-                        </p>
-                        <a className="underline" href={href(1)}>
-                          Edit brief
-                        </a>
-                        <p>
-                          <a className="btn" href={href(2)}>
-                            Find suppliers <ArrowRight />
-                          </a>
-                        </p>
-                        <a href={href(3)} className="underline">
-                          {items[3][1]} ({state.offers.length})
-                        </a>
-                      </div>
-                    </div>
+                    ) : (
+                      <UmkmSummary
+                        state={state}
+                        ready={ready!}
+                        href={href}
+                        consult={consult}
+                        busy={busy}
+                        en={en}
+                      />
+                    )
                   ) : (
-                    <UmkmSummary
+                    setup
+                  ))}
+
+                {index === 1 && (
+                  <Profile
+                    busy={busy}
+                    state={state}
+                    sector={target}
+                    save={(data) => submit(data, base)}
+                    en={en}
+                  />
+                )}
+
+                {index === 2 &&
+                  (profile ? (
+                    <Matches
                       state={state}
-                      ready={ready!}
-                      href={href}
+                      send={(data) => submit(data, href(3))}
                       consult={consult}
                       busy={busy}
+                      error={error}
+                      en={en}
                     />
-                  )
-                ) : (
-                  setup
-                ))}
-              {index === 1 && (
-                <Profile
-                  busy={busy}
-                  state={state}
-                  sector={target}
-                  save={(data) => submit(data, base)}
-                />
-              )}
-              {index === 2 &&
-                (profile ? (
-                  <Matches
+                  ) : (
+                    setup
+                  ))}
+
+                {(index === 3 || (index === 4 && isBuyer)) && (
+                  <Offers
+                    key={state.me.id}
                     state={state}
-                    send={(data) => submit(data, href(3))}
-                    consult={consult}
+                    samples={index === 4}
+                    reply={(data) => submit(data, href(3))}
                     busy={busy}
-                    error={error}
+                    en={en}
                   />
-                ) : (
-                  setup
-                ))}
-              {(index === 3 || (index === 4 && en)) && (
-                <Offers
-                  key={state.me.id}
-                  state={state}
-                  samples={index === 4}
-                  reply={(data) => submit(data, href(3))}
-                  busy={busy}
-                />
-              )}
-              {index === 4 &&
-                !en &&
-                (profile ? (
-                  <Documents p={profile} company={state.me.name} />
-                ) : (
-                  setup
-                ))}
-              {index === 5 &&
-                (en ? (
-                  <div className="surface">
-                    <h2>{state.me.name}</h2>
-                    <p>Buyer / Importer · {profile?.country}</p>
-                    <a href={href(1)} className="btn">
-                      Update brief <ArrowRight />
-                    </a>
-                  </div>
-                ) : (
-                  <Markets state={state} />
-                ))}
-              {index === 6 && <Consultations state={state} />}
-              {!en && (index === 0 || index === 5) && <Guide />}
-              {!state.demo && index === (en ? 5 : 0) && (
-                <details className="surface">
-                  <summary>{en ? "Delete account" : "Hapus akun"}</summary>
-                  <form
-                    onSubmit={(e) => {
-                      e.preventDefault();
-                      if (
-                        confirm(
-                          en
-                            ? "Permanently remove your account and all related proposals for both parties?"
-                            : "Hapus permanen akun dan semua penawaran terkait dari kedua pihak?",
+                )}
+
+                {index === 4 &&
+                  !isBuyer &&
+                  (profile ? (
+                    <Documents p={profile} company={state.me.name} en={en} />
+                  ) : (
+                    setup
+                  ))}
+
+                {index === 5 &&
+                  (isBuyer ? (
+                    <div className="account-grid">
+                      <section className="panel bento-banner">
+                        <div className="bento-banner-head">
+                          <div className="bento-banner-title">
+                            <User aria-hidden="true" />
+                            <h2>{state.me.name}</h2>
+                          </div>
+                          <span className="ws-role-pill">
+                            <i aria-hidden="true" />
+                            {en ? "Buyer / Importer" : "Pembeli / Importir"}
+                          </span>
+                        </div>
+                        <div className="bento-metrics">
+                          <div className="bento-metric">
+                            <span>
+                              {en ? "Destination market" : "Negara tujuan"}
+                            </span>
+                            <strong>
+                              {profile?.country || (en ? "Not set" : "Belum diisi")}
+                            </strong>
+                            <small>
+                              {state.demo
+                                ? en
+                                  ? "Sample simulation session"
+                                  : "Sesi simulasi sampel"
+                                : en
+                                  ? "Registered buyer account"
+                                  : "Akun pembeli terdaftar"}
+                            </small>
+                          </div>
+                          <div className="bento-metric">
+                            <span>
+                              {en ? "Active brief sector" : "Sektor brief aktif"}
+                            </span>
+                            <strong>{buyerSectorName}</strong>
+                            <small>
+                              {profile
+                                ? `${profile.product} · HS ${profile.hs}`
+                                : en
+                                  ? "No brief saved yet"
+                                  : "Belum ada brief tersimpan"}
+                            </small>
+                          </div>
+                          <div className="bento-metric">
+                            <span>
+                              {en ? "Target budget" : "Rentang anggaran"}
+                            </span>
+                            <strong>
+                              {profile
+                                ? `USD ${profile.price}–${profile.maxPrice}`
+                                : "—"}
+                            </strong>
+                            <small>
+                              {profile
+                                ? `${en ? "per" : "per"} ${profile.unit} · ${profile.volume.toLocaleString(en ? "en-US" : "id-ID")} ${profile.unit}`
+                                : en
+                                  ? "Add a brief to start"
+                                  : "Isi brief untuk memulai"}
+                            </small>
+                          </div>
+                        </div>
+                        <div className="cta-row" style={{ marginTop: 18 }}>
+                          <a href={href(1)} className="btn">
+                            {en ? "Update buyer brief" : "Perbarui brief pembeli"}{" "}
+                            <ArrowRight />
+                          </a>
+                          <a href={href(2)} className="btn ghost">
+                            {en ? "Browse suppliers" : "Lihat pemasok"}{" "}
+                            <ArrowRight />
+                          </a>
+                        </div>
+                      </section>
+                    </div>
+                  ) : (
+                    <Markets state={state} en={en} />
+                  ))}
+
+                {index === 6 && <Consultations state={state} en={en} />}
+
+                {!state.demo && index === (isBuyer ? 5 : 0) && (
+                  <details className="panel danger-panel">
+                    <summary>
+                      <ShieldAlert aria-hidden="true" />
+                      <span>{en ? "Delete account" : "Hapus akun"}</span>
+                    </summary>
+                    <form
+                      onSubmit={(e) => {
+                        e.preventDefault();
+                        if (
+                          confirm(
+                            en
+                              ? "Permanently remove your account and all related proposals for both parties?"
+                              : "Hapus permanen akun dan semua penawaran terkait dari kedua pihak?",
+                          )
                         )
-                      )
-                        submit(
-                          {
-                            action: "erase",
-                            password: new FormData(e.currentTarget).get(
-                              "password",
-                            ),
-                          },
-                          "/",
-                        );
-                    }}
-                  >
-                    <label>
-                      {en ? "Password" : "Kata sandi"}
-                      <input
-                        required
-                        name="password"
-                        type="password"
-                        autoComplete="current-password"
-                      />
-                    </label>
-                    <button disabled={busy} className="btn dark">
-                      {en ? "Delete permanently" : "Hapus permanen"}
-                    </button>
-                  </form>
-                </details>
-              )}
-            </>
-          )}
+                          submit(
+                            {
+                              action: "erase",
+                              password: new FormData(e.currentTarget).get(
+                                "password",
+                              ),
+                            },
+                            "/",
+                          );
+                      }}
+                    >
+                      <label className="field">
+                        <span>
+                          {en ? "Confirm password" : "Konfirmasi kata sandi"}
+                        </span>
+                        <input
+                          required
+                          name="password"
+                          type="password"
+                          autoComplete="current-password"
+                        />
+                      </label>
+                      <button disabled={busy} className="btn dark">
+                        {en ? "Delete permanently" : "Hapus permanen"}
+                      </button>
+                    </form>
+                  </details>
+                )}
+              </>
+            )}
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+
+      <LandingChatbot en={en} workspaceRole={role} workspaceTab={tab} />
+    </div>
   );
 }

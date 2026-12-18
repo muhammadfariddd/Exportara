@@ -44,6 +44,7 @@ function csvPath() {
 let cache: { key: string; rows: Record<string, string>[] } | null = null;
 function csvRows(): Record<string, string>[] {
   const file = csvPath();
+  if (!existsSync(file)) return [];
   const stat = statSync(file);
   const key = `${file}:${stat.mtimeMs}:${stat.size}`;
   if (cache?.key === key) return cache.rows;

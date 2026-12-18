@@ -1,66 +1,92 @@
-/* Text and control treatments follow the example project; the page shell stays. */
+/* Clean auth card & side-by-side quick-continue layout (ReVessel pattern) */
 .login {
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
-}
-.loginbox {
-  width: min(100%, 496px);
-  word-spacing: 0.08em;
-}
-.loginbox .brandName {
-  height: 44px;
-  font-size: 25px;
+  justify-content: center;
+  padding: clamp(16px, 4vw, 48px);
 }
 
-/* Same switch as the landing header: a yellow rule fades in under the active label. */
+.loginbox {
+  width: min(100%, 476px);
+  padding: clamp(24px, 3.2vw, 38px);
+  border-radius: 26px;
+  border: 1px solid var(--border-warm);
+  background: var(--white);
+  box-shadow:
+    0 20px 56px rgb(9 28 45 / 0.2),
+    0 2px 10px rgb(9 28 45 / 0.06);
+  word-spacing: normal;
+}
+
+.authTop {
+  gap: 12px;
+}
+
+.loginbox .brandName {
+  height: 42px;
+  font-size: 23px;
+}
+
+/* Language switch */
 .authLang {
   display: flex;
   align-items: center;
-  gap: 18px;
+  gap: 14px;
 }
+
 .authLang button {
   min-width: 0;
   min-height: 32px;
   padding: 0;
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.01em;
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.03em;
   color: var(--text-muted);
   text-decoration: underline;
   text-decoration-color: transparent;
-  text-decoration-thickness: 3px;
-  text-underline-offset: 7px;
+  text-decoration-thickness: 2.5px;
+  text-underline-offset: 6px;
   transition:
-    color 0.26s var(--ease),
-    text-decoration-color 0.26s var(--ease);
+    color 0.24s var(--ease),
+    text-decoration-color 0.24s var(--ease);
 }
+
 .authLang button:hover {
   color: var(--navy);
 }
+
 .authLang button[aria-pressed="true"] {
   color: var(--navy);
   text-decoration-color: var(--yellow);
 }
 
+/* Heading with crisp bottom divider */
 .authHeading {
-  margin: 22px 0;
+  margin: 22px 0 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-warm);
 }
+
 .loginbox .authHeading h1 {
   margin: 0;
-  font-size: clamp(24px, 3.4vw, 32px);
-  font-weight: 650;
-  line-height: 1.2;
-  letter-spacing: -0.045em;
+  font-size: clamp(23px, 2.8vw, 28px);
+  font-weight: 700;
+  line-height: 1.22;
+  letter-spacing: -0.035em;
 }
+
 .authHeading p,
 .authRoleLine,
 .authSwitch,
 .authHome {
   color: var(--text-muted);
-  font-size: 14px;
+  font-size: 13.5px;
 }
+
 .authHeading p {
-  margin: 8px 0 0;
+  margin: 7px 0 0;
+  line-height: 1.5;
 }
+
 .authRoleLine {
   display: flex;
   align-items: center;
@@ -68,24 +94,44 @@
   flex-wrap: wrap;
   gap: 8px;
   margin-top: 10px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
 }
+
+.authRoleTag {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--paper);
+  border: 1px solid var(--border-warm);
+  color: var(--navy);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.authRoleTag i {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--sage);
+}
+
 .authRoleLine button,
 .authSwitch button,
 .authHome a {
   position: relative;
   color: var(--navy);
   text-decoration: none;
-  padding-inline: 8px;
+  padding-inline: 6px;
+  font-weight: 650;
   transition: color 0.24s var(--ease);
 }
-/* Back links underline the label only; the arrow keeps its own nudge. */
+
 .authLabel {
   position: relative;
   display: inline-block;
 }
-/* The rule is drawn on hover, growing from left to right with no background fill. */
+
 .authSwitch button::after,
 .authLabel::after {
   content: "";
@@ -96,16 +142,19 @@
   background: currentColor;
   transform: scaleX(0);
   transform-origin: left center;
-  transition: transform 0.32s var(--ease);
+  transition: transform 0.3s var(--ease);
 }
+
 .authSwitch button::after {
-  inset: auto 8px 6px;
+  inset: auto 6px 6px;
 }
+
 .authRoleLine button:hover,
 .authSwitch button:hover,
 .authHome a:hover {
-  color: var(--navy-deep);
+  color: var(--navy);
 }
+
 .authRoleLine button:hover .authLabel::after,
 .authHome a:hover .authLabel::after,
 .authRoleLine button:focus-visible .authLabel::after,
@@ -114,178 +163,235 @@
 .authSwitch button:focus-visible::after {
   transform: scaleX(1);
 }
+
 .authRoleLine button {
-  min-height: 36px;
+  min-height: 34px;
+  font-size: 13px;
 }
+
 .authRoleLine button svg,
 .authHome a svg {
-  width: 16px;
-  transition: transform 0.26s var(--ease);
+  width: 15px;
+  transition: transform 0.24s var(--ease);
 }
+
 .authRoleLine button:hover svg,
 .authHome a:hover svg {
   transform: translateX(-3px);
 }
 
-/* Role buttons reuse the site's pill button, so they keep its hover lift. */
+/* Primary role buttons on initial view */
 .authRoles {
   display: grid;
-  gap: 12px;
-  margin-top: 4px;
+  gap: 10px;
 }
+
 .authRoles .btn {
   width: 100%;
-  min-height: 54px;
-  padding: 0 20px;
+  min-height: 50px;
+  padding: 0 18px;
+  border-radius: 14px;
   gap: 12px;
-  font-size: 15px;
+  font-size: 14.5px;
+  font-weight: 650;
   transition:
-    background 0.24s var(--ease),
-    transform 0.24s var(--ease),
-    box-shadow 0.24s var(--ease);
+    background 0.22s var(--ease),
+    transform 0.22s var(--ease),
+    box-shadow 0.22s var(--ease);
 }
+
+html.dark .authRoles .btn:not(.dark) {
+  color: #091c2d;
+  border-color: #091c2d;
+}
+
+.authRoles .btn.dark {
+  background: var(--solid);
+  color: var(--on-solid);
+  border-color: var(--solid);
+}
+
 .authRoles .btn:not(:disabled):hover {
-  box-shadow: 0 10px 24px #16324f26;
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgb(22 50 79 / 0.16);
 }
+
 .authRoles .btn > span {
   display: inline-flex;
   align-items: center;
   gap: 0.6em;
 }
+
 .authRoles .btn svg {
-  width: 18px;
+  width: 17px;
 }
+
 .authRoles .btn svg:last-child {
-  transition: transform 0.24s var(--ease);
+  transition: transform 0.22s var(--ease);
 }
+
 .authRoles .btn:not(:disabled):hover svg:last-child {
   transform: translateX(3px);
 }
-.authRole {
-  display: grid;
-  gap: 8px;
+
+/* ---------- "Masuk cepat" Side-by-Side Buttons (ReVessel /masuk/ layout) ---------- */
+.authQuick {
+  margin-top: 20px;
 }
 
-/* Secondary demo entry: under each role card and below the sign-in form. */
-.authDemo {
+.loginbox .authQuick h2 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  color: var(--navy);
+}
+
+.authQuickActions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.authQuickBtn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   width: 100%;
-  min-height: 42px;
-  padding: 0 16px;
-  border: 1px solid var(--border);
-  border-radius: 10px;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--border-warm);
+  background: var(--paper);
   color: var(--navy);
-  font-size: 14px;
+  font-size: 13px;
   font-weight: 600;
+  letter-spacing: -0.01em;
+  text-align: center;
+  line-height: 1.25;
   transition:
-    background 0.24s var(--ease),
-    border-color 0.24s var(--ease),
-    color 0.24s var(--ease);
-}
-.authDemo:not(:disabled):hover {
-  background: var(--blue-light);
-  border-color: var(--navy);
-  color: var(--navy-deep);
-}
-.authDemo:disabled {
-  opacity: 0.6;
-}
-.authDemo svg {
-  width: 16px;
-}
-.loginbox form + .authDemo {
-  margin-top: 18px;
+    background 0.2s var(--ease),
+    border-color 0.2s var(--ease),
+    transform 0.2s var(--ease),
+    box-shadow 0.2s var(--ease);
 }
 
+.authQuickBtn:not(:disabled):hover {
+  background: var(--surface-warm);
+  border-color: var(--navy);
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgb(9 28 45 / 0.08);
+}
+
+.authQuickBtn:disabled {
+  opacity: 0.6;
+}
+
+/* ---------- Credential Form ---------- */
 .loginbox form {
-  gap: 16px;
+  gap: 15px;
 }
-.loginbox form label {
-  font-size: 14px;
+
+.authField {
+  display: block;
 }
+
+.authField > span,
+.authField > label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+
 .loginbox form input {
-  min-height: 48px;
-  border-color: var(--border);
+  min-height: 46px;
+  margin-top: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--border-warm);
+  background: var(--white);
+  font-size: 14.5px;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
 }
-/* The wrapper owns the label gap so the reveal button matches the field box exactly. */
+
+.loginbox form input:focus {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px rgb(22 50 79 / 0.1);
+}
+
 .authPassword {
   position: relative;
   margin-top: 6px;
 }
-.authPassword input {
+
+.loginbox .authPassword input {
   margin-top: 0;
-  padding-right: 52px;
+  padding-right: 48px;
 }
+
 .authPassword button {
   position: absolute;
   inset: 1px 1px 1px auto;
-  width: 46px;
+  width: 44px;
   height: auto;
   min-height: 0;
   padding: 0;
-  border-radius: 0 8px 8px 0;
+  border-radius: 0 11px 11px 0;
   color: var(--faint);
-  transition: color 0.22s var(--ease);
+  transition: color 0.2s var(--ease);
 }
+
 .authPassword button:hover {
   color: var(--navy);
 }
+
 .authPassword button svg {
-  width: 19px;
-  transition: transform 0.26s var(--ease);
-  animation: eyeSwap 0.24s var(--ease);
+  width: 18px;
 }
-.authPassword button:hover svg {
-  transform: scale(1.08);
-}
-.authPassword button:active svg {
-  transform: scale(0.92);
-}
-@keyframes eyeSwap {
-  from {
-    opacity: 0;
-    transform: translateY(3px) scale(0.85);
-  }
-}
+
 .loginbox .authHint {
   display: block;
   margin-top: 5px;
   color: var(--text-muted);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 400;
 }
+
 .authSubmit {
   width: 100%;
-  min-height: 50px;
-  border-radius: 10px;
-  gap: 10px;
-  font-size: 15px;
+  min-height: 48px;
+  margin-top: 2px;
+  border-radius: 14px;
+  gap: 9px;
+  font-size: 14.5px;
   font-weight: 650;
   color: var(--on-solid);
   background: var(--solid);
   transition:
-    background 0.22s var(--ease),
-    box-shadow 0.22s var(--ease),
-    transform 0.22s var(--ease);
+    background 0.2s var(--ease),
+    box-shadow 0.2s var(--ease),
+    transform 0.2s var(--ease);
 }
+
 .authSubmit:not(:disabled):hover {
   background: var(--navy-deep);
-  box-shadow: 0 10px 24px #16324f2e;
+  box-shadow: 0 10px 24px rgb(9 28 45 / 0.22);
   transform: translateY(-1px);
 }
-.authSubmit:not(:disabled):active {
-  transform: translateY(0);
-  box-shadow: 0 4px 10px #16324f1f;
+
+html.dark .authSubmit:not(:disabled):hover {
+  background: #244e78;
 }
+
 .authSubmit svg {
-  width: 18px;
-  transition: transform 0.22s var(--ease);
-}
-.authSubmit:not(:disabled):hover svg {
-  transform: translateX(2px);
+  width: 17px;
 }
 
 .authSwitch,
@@ -294,30 +400,34 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 4px;
-  margin-top: 18px;
-  padding-top: 14px;
-  border-top: 1px solid var(--border);
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border-warm);
 }
+
 .authSwitch {
   justify-content: center;
 }
+
 .authSwitch button {
-  font-size: 14px;
+  min-height: 36px;
+  font-size: 13.5px;
 }
+
+.authHome {
+  justify-content: center;
+}
+
 .authHome a {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 44px;
-  font-weight: 600;
+  gap: 7px;
+  min-height: 40px;
+  font-size: 13.5px;
 }
 
-@media (max-width: 480px) {
-  .authRoles .btn {
-    padding: 0 16px;
-    font-size: 14px;
-  }
-  .authRoleLine {
-    font-size: 13px;
+@media (max-width: 440px) {
+  .authQuickActions {
+    grid-template-columns: 1fr;
   }
 }

@@ -1,7 +1,8 @@
 "use client";
 import { useRef, useState } from "react";
 import { Listing, Proposal } from "@/model";
-import { Printer } from "lucide-react";
+import { FileCheck2, FileSpreadsheet, Printer } from "lucide-react";
+
 export default function Documents({
   p,
   company,
@@ -24,23 +25,34 @@ export default function Documents({
       quantity <= 1e8 &&
       !!to.trim());
   return (
-    <div>
-      <div className="flex gap-3 flex-wrap my-5">
+    <div className="docs-wrap">
+      <div className="docs-toolbar">
+        <div className="seg-pills" role="tablist" aria-label={en ? "Document type" : "Jenis dokumen"}>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={!invoice}
+            onClick={() => setInvoice(false)}
+            className={"seg-pill" + (!invoice ? " active" : "")}
+          >
+            <FileCheck2 aria-hidden="true" />
+            Spec sheet
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={invoice}
+            onClick={() => setInvoice(true)}
+            className={"seg-pill" + (invoice ? " active" : "")}
+          >
+            <FileSpreadsheet aria-hidden="true" />
+            Proforma invoice
+          </button>
+        </div>
         <button
-          onClick={() => setInvoice(false)}
-          className={"chip " + (!invoice ? "dark" : "")}
-        >
-          Spec sheet
-        </button>
-        <button
-          onClick={() => setInvoice(true)}
-          className={"chip " + (invoice ? "dark" : "")}
-        >
-          Proforma invoice
-        </button>
-        <button
+          type="button"
           disabled={!valid}
-          className="chip"
+          className="btn ghost docs-print-btn"
           onClick={() => {
             const panel = sheet.current;
             if (!panel) return;
@@ -55,26 +67,27 @@ export default function Documents({
             };
             window.addEventListener("afterprint", cleanup, { once: true });
             window.print();
-            // Fallback for browsers that never fire afterprint.
             timer = setTimeout(cleanup, 60_000);
           }}
         >
-          <Printer />
+          <Printer aria-hidden="true" />
           {en ? "Print / Save PDF" : "Cetak / Simpan PDF"}
         </button>
       </div>
+
       {invoice && !offer && (
-        <div className="formgrid mb-4">
-          <label>
-            Nama pembeli
+        <div className="panel formgrid docs-inputs">
+          <label className="field">
+            <span>{en ? "Buyer company name" : "Nama perusahaan pembeli"}</span>
             <input
               value={to}
               onChange={(e) => setTo(e.target.value)}
               maxLength={120}
+              placeholder={en ? "e.g. Nordic Roasters AB" : "Contoh: Nordic Roasters AB"}
             />
           </label>
-          <label>
-            Jumlah ({p.unit})
+          <label className="field">
+            <span>{en ? `Quantity (${p.unit})` : `Jumlah pesanan (${p.unit})`}</span>
             <input
               type="number"
               min="1"
@@ -85,29 +98,45 @@ export default function Documents({
           </label>
         </div>
       )}
-      <article className="sheet" lang="en" ref={sheet}>
-        <div className="eyebrow">{company} · Indonesia</div>
-        <h2>
-          {invoice ? "Proforma invoice · Draft" : "Product specification"}
-        </h2>
-        <p>
-          {(offer?.created || new Date().toISOString()).slice(0, 10)}{" "}
-          {offer && " / Ref " + offer.id.slice(0, 8)}
-        </p>
-        {invoice && <p>Buyer · {to || "—"}</p>}
+
+      <article className="sheet doc-sheet" lang="en" ref={sheet}>
+        <div className="doc-sheet-head">
+          <div>
+            <div className="eyebrow">{company} · Indonesia</div>
+            <h2>
+              {invoice ? "Proforma invoice · Draft" : "Product specification"}
+            </h2>
+          </div>
+          <div className="doc-sheet-meta">
+            <span>Date: {(offer?.created || new Date().toISOString()).slice(0, 10)}</span>
+            {offer && <span>Ref: #{offer.id.slice(0, 8)}</span>}
+          </div>
+        </div>
+        {invoice && (
+          <p className="doc-buyer-line">
+            <strong>Consignee / Buyer:</strong> {to || "—"}
+          </p>
+        )}
         <h3>{p.product}</h3>
         <p>{p.description}</p>
         <dl>
           {[
             ["HS code", p.hs],
-            ["Monthly capacity", p.volume + " " + p.unit],
+            ["Monthly capacity", p.volume.toLocaleString("en-US") + " " + p.unit],
             ["Certificates (self-reported)", p.certifications || "None listed"],
-            ["Unit price", "USD " + p.price.toFixed(2) + " / " + p.unit],
-            ["Delivery term", "FOB " + p.port],
+            ["Unit FOB price", "USD " + p.price.toFixed(2) + " / " + p.unit],
+            ["Delivery term", "FOB " + (p.port || "Indonesia")],
             ...(invoice
               ? [
-                  ["Quantity", quantity + " " + p.unit],
-                  ["Total", "USD " + (quantity * p.price).toFixed(2)],
+                  ["Order quantity", quantity.toLocaleString("en-US") + " " + p.unit],
+                  [
+                    "Total amount (USD)",
+                    "USD " +
+                      (quantity * p.price).toLocaleString("en-US", {
+                        minimumFractionDigits: 2,
+                        maximumFractionDigits: 2,
+                      }),
+                  ],
                 ]
               : []),
           ].map(([l, v]) => (
@@ -117,7 +146,12 @@ export default function Documents({
             </div>
           ))}
         </dl>
-        {invoice && <p>Payment terms, lead time and validity to be agreed.</p>}
+        {invoice && (
+          <p className="doc-terms">
+            Payment terms, shipment lead time, and proforma validity to be
+            confirmed in consultation.
+          </p>
+        )}
       </article>
     </div>
   );

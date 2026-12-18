@@ -10,13 +10,10 @@ import {
 } from "lucide-react";
 import exportsData from "@seed/markets/exports.json";
 import sectorsData from "@seed/sectors.json";
-import { State } from "@/model";
+import { State, english } from "@/model";
 import { EmptyState } from "./ui/States";
 
-// Short labels keyed by HS code, so reordering exports.json cannot silently
-// swap labels. The sector link is an editorial grouping for filtering only;
-// the market figures themselves come solely from exports.json.
-const labels: Record<string, string> = {
+const labelsId: Record<string, string> = {
   "090111": "Kopi",
   "200899": "Buah olahan",
   "940169": "Kursi",
@@ -25,6 +22,16 @@ const labels: Record<string, string> = {
   "330129": "Minyak atsiri",
   "121221": "Rumput laut",
   "482010": "Buku catatan",
+};
+const labelsEn: Record<string, string> = {
+  "090111": "Coffee",
+  "200899": "Processed fruit",
+  "940169": "Wooden chairs",
+  "520852": "Cotton fabrics",
+  "691200": "Ceramics",
+  "330129": "Essential oils",
+  "121221": "Seaweed",
+  "482010": "Notebooks",
 };
 const sectorByCode: Record<string, string> = {
   "090111": "agriculture",
@@ -60,7 +67,15 @@ function marketStats(row: MarketRow) {
   };
 }
 
-export default function Markets({ state }: { state: State }) {
+export default function Markets({
+  state,
+  en = false,
+}: {
+  state: State;
+  en?: boolean;
+}) {
+  const labels = en ? labelsEn : labelsId;
+  const locale = en ? "en-US" : "id-ID";
   const profileHs = state.me.profile?.hs ?? "";
   const maxTotal = useMemo(
     () => Math.max(...exportsData.map((r) => marketStats(r).total)),
@@ -69,16 +84,16 @@ export default function Markets({ state }: { state: State }) {
   const destinations = useMemo(
     () =>
       [...new Set(exportsData.flatMap((r) => r.partners.map((p) => p.name)))].sort(
-        (a, b) => a.localeCompare(b, "id"),
+        (a, b) => a.localeCompare(b, locale),
       ),
-    [],
+    [locale],
   );
   const groups = useMemo(
     () =>
       sectorsData
-        .filter((s) => Object.values(sectorByCode).includes(s.id))
-        .map((s) => ({ id: s.id, label: s.label_id })),
-    [],
+        .map((s, idx) => ({ id: s.id, label: en ? english[idx] : s.label_id }))
+        .filter((s) => Object.values(sectorByCode).includes(s.id)),
+    [en],
   );
 
   const [query, setQuery] = useState("");
@@ -131,7 +146,7 @@ export default function Markets({ state }: { state: State }) {
       if (sort === "name")
         return (labels[a.code] ?? a.code).localeCompare(
           labels[b.code] ?? b.code,
-          "id",
+          locale,
         );
       if (sort === "code") return a.code.localeCompare(b.code);
       if (sort === "top")
@@ -144,7 +159,7 @@ export default function Markets({ state }: { state: State }) {
         a.code.localeCompare(b.code)
       );
     });
-  }, [query, group, destination, sort, onlyMine, profileHs]);
+  }, [query, group, destination, sort, onlyMine, profileHs, labels, locale]);
 
   const hasFilters = Boolean(query || group || destination || onlyMine);
   function reset() {
@@ -166,29 +181,39 @@ export default function Markets({ state }: { state: State }) {
   return (
     <>
       <section className="surface markets-panel" aria-labelledby="markets-title">
-        <p className="eyebrow">Riset pasar · ekspor Indonesia {exportsData[0].year}</p>
-        <h2 id="markets-title">Pasar berdasarkan kode HS</h2>
+        <p className="eyebrow">
+          {en
+            ? `Market research · Indonesia exports ${exportsData[0].year}`
+            : `Riset pasar · ekspor Indonesia ${exportsData[0].year}`}
+        </p>
+        <h2 id="markets-title">
+          {en ? "Export markets by HS code" : "Pasar berdasarkan kode HS"}
+        </h2>
         <p>
-          Nilai ekspor ke lima tujuan teratas per kode HS dari UN Comtrade
-          (data tersimpan, diperiksa {exportsData[0].checked}). Indeks nilai
-          membandingkan total lima tujuan dengan produk terbesar di dataset
-          ini (0–100) — bukan prediksi permintaan.
+          {en
+            ? `Export values to the top five destinations per HS code from UN Comtrade (cached dataset, verified ${exportsData[0].checked}). Value index compares each total against the largest product in this dataset (0–100) — not a demand forecast.`
+            : `Nilai ekspor ke lima tujuan teratas per kode HS dari UN Comtrade (data tersimpan, diperiksa ${exportsData[0].checked}). Indeks nilai membandingkan total lima tujuan dengan produk terbesar di dataset ini (0–100) — bukan prediksi permintaan.`}
         </p>
         {profileHs && !exportsData.some((r) => r.code === profileHs) && (
           <p role="note">
-            Kode profilmu {profileHs} belum ada di dataset pasar ini. Cari
-            kode lain atau lihat kebutuhan pembeli di bawah.
+            {en
+              ? `Your profile code ${profileHs} is not in this market dataset yet. Search another code or see buyer demand below.`
+              : `Kode profilmu ${profileHs} belum ada di dataset pasar ini. Cari kode lain atau lihat kebutuhan pembeli di bawah.`}
           </p>
         )}
 
         <form
           className="markets-filters"
           role="search"
-          aria-label="Saring riset pasar"
+          aria-label={en ? "Filter market research" : "Saring riset pasar"}
           onSubmit={(e) => e.preventDefault()}
         >
           <div className="market-search">
-            <label htmlFor="market-q">Cari produk, kode HS, atau negara</label>
+            <label htmlFor="market-q">
+              {en
+                ? "Search product, HS code, or country"
+                : "Cari produk, kode HS, atau negara"}
+            </label>
             <div className="market-search-input">
               <Search aria-hidden="true" />
               <input
@@ -196,19 +221,21 @@ export default function Markets({ state }: { state: State }) {
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="mis. kopi, 0901, USA…"
+                placeholder={en ? "e.g. coffee, 0901, USA…" : "mis. kopi, 0901, USA…"}
                 autoComplete="off"
               />
             </div>
           </div>
           <div>
-            <label htmlFor="market-group">Kelompok produk</label>
+            <label htmlFor="market-group">
+              {en ? "Product group" : "Kelompok produk"}
+            </label>
             <select
               id="market-group"
               value={group}
               onChange={(e) => setGroup(e.target.value)}
             >
-              <option value="">Semua kelompok</option>
+              <option value="">{en ? "All groups" : "Semua kelompok"}</option>
               {groups.map((g) => (
                 <option key={g.id} value={g.id}>
                   {g.label}
@@ -217,13 +244,15 @@ export default function Markets({ state }: { state: State }) {
             </select>
           </div>
           <div>
-            <label htmlFor="market-dest">Negara tujuan</label>
+            <label htmlFor="market-dest">
+              {en ? "Destination country" : "Negara tujuan"}
+            </label>
             <select
               id="market-dest"
               value={destination}
               onChange={(e) => setDestination(e.target.value)}
             >
-              <option value="">Semua tujuan</option>
+              <option value="">{en ? "All destinations" : "Semua tujuan"}</option>
               {destinations.map((d) => (
                 <option key={d} value={d}>
                   {d}
@@ -232,16 +261,20 @@ export default function Markets({ state }: { state: State }) {
             </select>
           </div>
           <div>
-            <label htmlFor="market-sort">Urutkan</label>
+            <label htmlFor="market-sort">{en ? "Sort by" : "Urutkan"}</label>
             <select
               id="market-sort"
               value={sort}
               onChange={(e) => setSort(e.target.value as SortKey)}
             >
-              <option value="value">Nilai 5 tujuan (terbesar)</option>
-              <option value="top">Tujuan teratas (terbesar)</option>
-              <option value="name">Nama produk A–Z</option>
-              <option value="code">Kode HS</option>
+              <option value="value">
+                {en ? "Top 5 total value (highest)" : "Nilai 5 tujuan (terbesar)"}
+              </option>
+              <option value="top">
+                {en ? "Top destination (highest)" : "Tujuan teratas (terbesar)"}
+              </option>
+              <option value="name">{en ? "Product name A–Z" : "Nama produk A–Z"}</option>
+              <option value="code">{en ? "HS code" : "Kode HS"}</option>
             </select>
           </div>
           <label className="market-mine">
@@ -251,36 +284,41 @@ export default function Markets({ state }: { state: State }) {
               disabled={!profileHs}
               onChange={(e) => setOnlyMine(e.target.checked)}
             />
-            Hanya kode profilku{profileHs ? ` (${profileHs})` : ""}
+            {en
+              ? `Only my profile code${profileHs ? ` (${profileHs})` : ""}`
+              : `Hanya kode profilku${profileHs ? ` (${profileHs})` : ""}`}
           </label>
           {hasFilters && (
             <button type="button" className="btn ghost" onClick={reset}>
-              <RotateCcw aria-hidden="true" /> Atur ulang saringan
+              <RotateCcw aria-hidden="true" />{" "}
+              {en ? "Reset filters" : "Atur ulang saringan"}
             </button>
           )}
         </form>
 
         <p className="markets-count" aria-live="polite">
-          Menampilkan {filtered.length} dari {exportsData.length} kode HS
-          {destination ? ` yang mengekspor ke ${destination}` : ""}
-          {group
-            ? ` · ${groups.find((g) => g.id === group)?.label ?? group}`
-            : ""}
-          .
+          {en
+            ? `Showing ${filtered.length} of ${exportsData.length} HS codes${
+                destination ? ` exporting to ${destination}` : ""
+              }${group ? ` · ${groups.find((g) => g.id === group)?.label ?? group}` : ""}.`
+            : `Menampilkan ${filtered.length} dari ${exportsData.length} kode HS${
+                destination ? ` yang mengekspor ke ${destination}` : ""
+              }${group ? ` · ${groups.find((g) => g.id === group)?.label ?? group}` : ""}.`}
         </p>
 
         {!filtered.length && (
           <EmptyState
             icon={<Globe aria-hidden="true" />}
-            title="Tidak ada pasar yang cocok"
+            title={en ? "No matching markets" : "Tidak ada pasar yang cocok"}
             action={
               <button type="button" className="btn" onClick={reset}>
-                Atur ulang saringan
+                {en ? "Reset filters" : "Atur ulang saringan"}
               </button>
             }
           >
-            Coba kata kunci lain, atau kosongkan saringan negara dan kelompok
-            produk.
+            {en
+              ? "Try a different keyword or clear the destination and product group filters."
+              : "Coba kata kunci lain, atau kosongkan saringan negara dan kelompok produk."}
           </EmptyState>
         )}
 
@@ -290,7 +328,13 @@ export default function Markets({ state }: { state: State }) {
             const index = maxTotal > 0 ? Math.round((total / maxTotal) * 100) : 0;
             const label = labels[row.code] ?? row.description;
             const sectorId = sectorByCode[row.code];
-            const sector = sectorsData.find((s) => s.id === sectorId);
+            const sectorIdx = sectorsData.findIndex((s) => s.id === sectorId);
+            const sectorLabel =
+              sectorIdx >= 0
+                ? en
+                  ? english[sectorIdx]
+                  : sectorsData[sectorIdx].label_id
+                : "";
             const isOpen = expanded.has(row.code);
             const maxPartner = row.partners[0].usd;
             return (
@@ -301,7 +345,7 @@ export default function Markets({ state }: { state: State }) {
                       HS {row.code}
                       {row.code === profileHs && (
                         <span className="chip market-mine-chip">
-                          Kode profilmu
+                          {en ? "Your profile code" : "Kode profilmu"}
                         </span>
                       )}
                     </p>
@@ -310,34 +354,45 @@ export default function Markets({ state }: { state: State }) {
                       {row.description}
                     </p>
                   </div>
-                  <div className="market-index" aria-label={`Indeks nilai ${index} dari 100`}>
+                  <div
+                    className="market-index"
+                    aria-label={
+                      en
+                        ? `Value index ${index} of 100`
+                        : `Indeks nilai ${index} dari 100`
+                    }
+                  >
                     <b>{index}</b>
-                    <small>indeks nilai</small>
+                    <small>{en ? "value index" : "indeks nilai"}</small>
                   </div>
                 </div>
 
                 <dl className="market-metrics">
                   <div>
-                    <dt>Total 5 tujuan ({row.year})</dt>
+                    <dt>
+                      {en
+                        ? `Top 5 total (${row.year})`
+                        : `Total 5 tujuan (${row.year})`}
+                    </dt>
                     <dd>
                       USD {usdCompact.format(total)}
                       <small> ({usdFull.format(total)})</small>
                     </dd>
                   </div>
                   <div>
-                    <dt>Tujuan teratas</dt>
+                    <dt>{en ? "Top destination" : "Tujuan teratas"}</dt>
                     <dd>
                       {top.name}{" "}
                       <small>
-                        · {topShare.toLocaleString("id-ID", { maximumFractionDigits: 1 })}%
-                        dari total 5 tujuan
+                        · {topShare.toLocaleString(locale, { maximumFractionDigits: 1 })}%{" "}
+                        {en ? "of top 5 total" : "dari total 5 tujuan"}
                       </small>
                     </dd>
                   </div>
-                  {sector && (
+                  {sectorLabel && (
                     <div>
-                      <dt>Kelompok</dt>
-                      <dd>{sector.label_id}</dd>
+                      <dt>{en ? "Group" : "Kelompok"}</dt>
+                      <dd>{sectorLabel}</dd>
                     </div>
                   )}
                 </dl>
@@ -364,7 +419,13 @@ export default function Markets({ state }: { state: State }) {
                     aria-controls={`market-detail-${row.code}`}
                     onClick={() => toggle(row.code)}
                   >
-                    {isOpen ? "Tutup rincian" : "Lihat rincian"}{" "}
+                    {isOpen
+                      ? en
+                        ? "Hide details"
+                        : "Tutup rincian"
+                      : en
+                        ? "View details"
+                        : "Lihat rincian"}{" "}
                     <ChevronDown aria-hidden="true" />
                   </button>
                   {sectorId && (
@@ -372,28 +433,41 @@ export default function Markets({ state }: { state: State }) {
                       className="btn"
                       href={`/dashboard/kesiapan?sector=${sectorId}`}
                     >
-                      Pakai untuk profil <ArrowRight aria-hidden="true" />
+                      {en ? "Use for profile" : "Pakai untuk profil"}{" "}
+                      <ArrowRight aria-hidden="true" />
                     </a>
                   )}
                   <a className="text-link" href="/dashboard/pembeli">
-                    Lihat pembeli terkait <span aria-hidden="true">→</span>
+                    {en ? "View related buyers" : "Lihat pembeli terkait"}{" "}
+                    <span aria-hidden="true">→</span>
                   </a>
                 </div>
 
                 {isOpen && (
                   <div className="market-detail" id={`market-detail-${row.code}`}>
-                    <h4>Lima tujuan teratas · {row.year}</h4>
+                    <h4>
+                      {en
+                        ? `Top five destinations · ${row.year}`
+                        : `Lima tujuan teratas · ${row.year}`}
+                    </h4>
                     <div className="table-scroll">
                       <table>
                         <caption className="sr-only">
-                          Nilai ekspor Indonesia untuk HS {row.code} ke lima
-                          tujuan teratas
+                          {en
+                            ? `Indonesia export values for HS ${row.code} to top five destinations`
+                            : `Nilai ekspor Indonesia untuk HS ${row.code} ke lima tujuan teratas`}
                         </caption>
                         <thead>
                           <tr>
-                            <th scope="col">Negara tujuan</th>
-                            <th scope="col">Nilai ekspor</th>
-                            <th scope="col">Bagian dari 5 tujuan</th>
+                            <th scope="col">
+                              {en ? "Destination" : "Negara tujuan"}
+                            </th>
+                            <th scope="col">
+                              {en ? "Export value" : "Nilai ekspor"}
+                            </th>
+                            <th scope="col">
+                              {en ? "Share of top 5" : "Bagian dari 5 tujuan"}
+                            </th>
                           </tr>
                         </thead>
                         <tbody>
@@ -404,7 +478,7 @@ export default function Markets({ state }: { state: State }) {
                               <td>
                                 {total > 0
                                   ? ((p.usd / total) * 100).toLocaleString(
-                                      "id-ID",
+                                      locale,
                                       { maximumFractionDigits: 1 },
                                     )
                                   : "0"}
@@ -416,13 +490,19 @@ export default function Markets({ state }: { state: State }) {
                       </table>
                     </div>
                     <p className="market-source">
-                      Sumber:{" "}
+                      {en ? "Source: " : "Sumber: "}
                       <a href={row.source} target="_blank" rel="noreferrer">
-                        UN Comtrade · diperiksa {row.checked}{" "}
+                        UN Comtrade · {en ? "checked" : "diperiksa"} {row.checked}{" "}
                         <ExternalLink aria-hidden="true" />
                       </a>
                       {profileHs && row.code !== profileHs && (
-                        <> · Kode profilmu {profileHs} tidak ditampilkan di sini.</>
+                        <>
+                          {" "}
+                          ·{" "}
+                          {en
+                            ? `Your profile code ${profileHs} is not shown here.`
+                            : `Kode profilmu ${profileHs} tidak ditampilkan di sini.`}
+                        </>
                       )}
                     </p>
                   </div>
@@ -434,12 +514,23 @@ export default function Markets({ state }: { state: State }) {
       </section>
 
       <div className="surface">
-        <h2>Kebutuhan menurut negara tujuan</h2>
+        <h2>
+          {en
+            ? "Buyer demand by destination country"
+            : "Kebutuhan menurut negara tujuan"}
+        </h2>
         <p>
-          Sumber · {state.demo ? "simulasi" : "profil pembeli di EXPORTARA"}.
-          Harga dan volume berasal dari masing-masing pembeli.
+          {en
+            ? `Source · ${state.demo ? "simulation" : "buyer profiles on EXPORTARA"}. Prices and volumes come from each buyer.`
+            : `Sumber · ${state.demo ? "simulasi" : "profil pembeli di EXPORTARA"}. Harga dan volume berasal dari masing-masing pembeli.`}
         </p>
-        {!members.length && <p>Belum ada permintaan di sektor ini.</p>}
+        {!members.length && (
+          <p>
+            {en
+              ? "No demand listed in this sector yet."
+              : "Belum ada permintaan di sektor ini."}
+          </p>
+        )}
         {[...members]
           .sort((a, b) => a.profile!.country.localeCompare(b.profile!.country))
           .map((m) => (
@@ -448,11 +539,13 @@ export default function Markets({ state }: { state: State }) {
                 {m.profile!.country} · {m.name}
               </h3>
               <p>
-                {m.profile!.product} · minimal {m.profile!.volume}{" "}
+                {m.profile!.product} · {en ? "min" : "minimal"} {m.profile!.volume}{" "}
                 {m.profile!.unit} · USD {m.profile!.price}–{m.profile!.maxPrice}
                 /{m.profile!.unit}
               </p>
-              <small>Diperbarui {m.updated.slice(0, 10)}</small>
+              <small>
+                {en ? "Updated" : "Diperbarui"} {m.updated.slice(0, 10)}
+              </small>
             </div>
           ))}
       </div>

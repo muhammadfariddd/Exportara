@@ -1,6 +1,5 @@
-import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
-import { homedir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { Pool } from "pg";
 
@@ -50,7 +49,14 @@ type Row = Record<string, string>;
 export type Query = (sql: string, ...params: string[]) => Promise<Row[]>;
 async function initialize() {
   if (process.env.DATABASE_URL) {
-    const pool = new Pool({ connectionString: process.env.DATABASE_URL });
+    const url = process.env.DATABASE_URL;
+    const isLocal = /localhost|127\.0\.0\.1/i.test(url);
+    const disableSsl = /sslmode=disable/i.test(url);
+    const pool = new Pool({
+      connectionString: url,
+      max: process.env.VERCEL ? 5 : 10,
+      ssl: isLocal || disableSsl ? undefined : { rejectUnauthorized: false },
+    });
     await pool.query(schema);
     return async function run<T>(fn: (q: Query) => Promise<T>) {
       const client = await pool.connect();
@@ -77,7 +83,11 @@ async function initialize() {
       }
     };
   }
-  const folder = join(process.env.LOCALAPPDATA || homedir(), "EXPORTARA");
+  const { DatabaseSync } = await import("node:sqlite");
+  const baseDir = process.env.VERCEL
+    ? tmpdir()
+    : process.env.LOCALAPPDATA || homedir();
+  const folder = join(baseDir, "EXPORTARA");
   mkdirSync(folder, { recursive: true, mode: 0o700 });
   const db = new DatabaseSync(join(folder, "workspace.sqlite"));
   db.exec("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;" + schema);

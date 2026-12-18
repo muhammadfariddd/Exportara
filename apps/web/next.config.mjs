@@ -42,6 +42,10 @@ export default {
   devIndicators: false,
   serverExternalPackages: ["pg"],
   transpilePackages: ["@exportara/matching"],
+  outputFileTracingRoot: resolve(import.meta.dirname, "../.."),
+  outputFileTracingIncludes: {
+    "/api/**": ["../../data/seed/buyers/profiles.csv"],
+  },
   async headers() {
     // HSTS is intentionally omitted: these headers are served over whatever
     // protocol the deployment uses, and HSTS must only be sent over HTTPS.

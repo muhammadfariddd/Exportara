@@ -2,7 +2,7 @@
 
 Exportara adalah ruang kerja ekspor dua peran (UMKM ↔ Buyer) untuk delapan sektor produk fisik UMKM. Enam modul saling terhubung: **asisten ekspor (chatbot)**, **kesiapan & FOB**, **intelijen pasar (market intelligence)**, **pencocokan B2B (B2B automatching)**, **pusat dokumen**, dan **penawaran closed-loop** dengan portal buyer.
 
-Aplikasi ini dibangun dengan Next.js, TypeScript, dan Tailwind CSS. Beranda dan halaman Tentang tersedia dalam bahasa Indonesia dan Inggris. Ruang kerja UMKM menggunakan bahasa Indonesia, sedangkan portal pembeli menggunakan bahasa Inggris.
+Aplikasi ini dibangun dengan Next.js, TypeScript, dan Tailwind CSS. Beranda dan halaman Tentang tersedia dalam bahasa Indonesia dan Inggris. Ruang kerja UMKM default berbahasa Indonesia dan portal pembeli default berbahasa Inggris, dengan tombol bahasa ID/EN di bilah atas workspace.
 
 > Dokumen-dokumen di folder `docs/` ini adalah **acuan produk dan alur kerja** untuk tim yang mengembangkan aplikasi/dashboard utama. Dokumen ini menjelaskan apa yang dibangun dan bagaimana alurnya; cara menjalankan proyek, sumber data, dan batasannya ada di [Setup & Deployment](setup-and-deployment.md) dan [Demo & Roadmap](demo-and-roadmap.md).
 

@@ -1,5 +1,7 @@
 node_modules/
 .next/
+.vercel/
+.freebuff/
 dist/
 coverage/
 .env*
@@ -16,5 +18,12 @@ coverage/
 # Data scraping mentah: kontak pribadi (email, WA, alamat) dan ±135 MB foto.
 # Jangan masuk riwayat git; versi bersihnya ada di data/seed/umkm-directory.json.
 scraping_umkm/
+scraping_umkm.zip
 
-.docx*
+# Aset rekaman demo, audio voiceover, dan dokumen naskah lokal
+demo/
+*.mp4
+*.mov
+*.aac
+*.wav
+*.docx

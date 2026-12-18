@@ -13,17 +13,20 @@ const CERT_SUGGESTIONS = [
   "GAP",
   "PHYTOSANITARY",
 ];
-const STEP_LABELS = ["Produk", "Kapasitas & harga", "Dokumen", "Publikasi"];
-const FOB_LABELS = ["HPP", "Kemasan", "Pengiriman", "Margin"];
+const STEP_LABELS_ID = ["Produk", "Kapasitas & harga", "Dokumen", "Publikasi"];
+const STEP_LABELS_EN = ["Product", "Capacity & price", "Documents", "Publish"];
+const FOB_LABELS_ID = ["HPP", "Kemasan", "Pengiriman", "Margin"];
+const FOB_LABELS_EN = ["COGS", "Packaging", "Freight", "Margin"];
 const FOB_COLORS = ["var(--fob-1)", "var(--fob-2)", "var(--fob-3)", "var(--fob-4)"];
 
 // Split the existing readiness questions into four near-equal steps so the
 // stepper never introduces a second source of truth.
-function groupQuestions(list: string[]) {
-  const base = Math.floor(list.length / STEP_LABELS.length);
-  const extra = list.length % STEP_LABELS.length;
+function groupQuestions(list: string[], en: boolean) {
+  const labels = en ? STEP_LABELS_EN : STEP_LABELS_ID;
+  const base = Math.floor(list.length / labels.length);
+  const extra = list.length % labels.length;
   let start = 0;
-  return STEP_LABELS.map((label, i) => {
+  return labels.map((label, i) => {
     const size = base + (i < extra ? 1 : 0);
     const items = list.slice(start, start + size);
     start += size;
@@ -31,7 +34,16 @@ function groupQuestions(list: string[]) {
   });
 }
 
-function FobDonut({ slices, total }: { slices: number[]; total: number }) {
+function FobDonut({
+  slices,
+  total,
+  en,
+}: {
+  slices: number[];
+  total: number;
+  en: boolean;
+}) {
+  const fobLabels = en ? FOB_LABELS_EN : FOB_LABELS_ID;
   return (
     <div className="fob-donut">
       <svg
@@ -39,7 +51,7 @@ function FobDonut({ slices, total }: { slices: number[]; total: number }) {
         height="120"
         viewBox="0 0 100 100"
         role="img"
-        aria-label="Komposisi estimasi FOB"
+        aria-label={en ? "Estimated FOB breakdown" : "Komposisi estimasi FOB"}
       >
         <circle
           cx="50"
@@ -70,7 +82,7 @@ function FobDonut({ slices, total }: { slices: number[]; total: number }) {
           ))}
       </svg>
       <ul>
-        {FOB_LABELS.map((label, i) => (
+        {fobLabels.map((label, i) => (
           <li key={label}>
             <i style={{ background: FOB_COLORS[i] }} aria-hidden="true" />
             <span>{label}</span>
@@ -87,11 +99,13 @@ export default function Profile({
   sector,
   save,
   busy,
+  en = false,
 }: {
   state: State;
   sector?: string;
   save: (data: object) => void;
   busy: boolean;
+  en?: boolean;
 }) {
   const buyer = state.me.role === "buyer";
   const old = state.me.profile;
@@ -116,7 +130,7 @@ export default function Profile({
 
   const list = questions(draft.sector);
   const ready = readiness(list, draft.checks);
-  const groups = groupQuestions(list);
+  const groups = groupQuestions(list, en);
   const activeStep = groups.findIndex((g) =>
     g.items.some((q) => !draft.checks.includes(q)),
   );
@@ -168,7 +182,7 @@ export default function Profile({
 
   const sectorField = (
     <label className="field" htmlFor="f-sector">
-      <span>{buyer ? "Sector" : "Sektor"}</span>
+      <span>{en ? "Sector" : "Sektor"}</span>
       <select
         id="f-sector"
         value={draft.sector}
@@ -178,7 +192,7 @@ export default function Profile({
       >
         {sectors.map((s, i) => (
           <option key={s.id} value={s.id}>
-            {buyer ? english[i] : s.name_id}
+            {en ? english[i] : s.name_id}
           </option>
         ))}
       </select>
@@ -186,7 +200,15 @@ export default function Profile({
   );
   const productField = (
     <label className="field" htmlFor="f-product">
-      <span>{buyer ? "Product" : "Produk (bahasa Inggris)"}</span>
+      <span>
+        {buyer
+          ? en
+            ? "Product"
+            : "Produk yang dicari"
+          : en
+            ? "Product (in English)"
+            : "Produk (bahasa Inggris)"}
+      </span>
       <input
         id="f-product"
         required
@@ -194,12 +216,16 @@ export default function Profile({
         value={draft.product}
         onChange={(ev) => field("product", ev.target.value)}
       />
-      {!buyer && <small className="hint">Tulis dalam bahasa Inggris.</small>}
+      {!buyer && (
+        <small className="hint">
+          {en ? "Write in English for global buyers." : "Tulis dalam bahasa Inggris."}
+        </small>
+      )}
     </label>
   );
   const hsField = (
     <label className="field" htmlFor="f-hs">
-      <span>{buyer ? "HS code (6 digits)" : "Kode HS (6 digit)"}</span>
+      <span>{en ? "HS code (6 digits)" : "Kode HS (6 digit)"}</span>
       <input
         id="f-hs"
         required
@@ -209,12 +235,22 @@ export default function Profile({
         value={draft.hs}
         onChange={(ev) => field("hs", ev.target.value)}
       />
-      <small className="hint">6 digit, contoh 090111.</small>
+      <small className="hint">
+        {en ? "6 digits, e.g. 090111." : "6 digit, contoh 090111."}
+      </small>
     </label>
   );
   const destinationField = (
     <label className="field" htmlFor={buyer ? "f-country" : "f-port"}>
-      <span>{buyer ? "Destination country" : "Pelabuhan muat"}</span>
+      <span>
+        {buyer
+          ? en
+            ? "Destination country"
+            : "Negara tujuan"
+          : en
+            ? "Loading port"
+            : "Pelabuhan muat"}
+      </span>
       <input
         id={buyer ? "f-country" : "f-port"}
         required
@@ -224,12 +260,16 @@ export default function Profile({
           field(buyer ? "country" : "port", ev.target.value)
         }
       />
-      {!buyer && <small className="hint">Contoh Tanjung Emas.</small>}
+      {!buyer && (
+        <small className="hint">
+          {en ? "Example: Tanjung Emas." : "Contoh Tanjung Emas."}
+        </small>
+      )}
     </label>
   );
   const unitField = (
     <label className="field" htmlFor="f-unit">
-      <span>{buyer ? "Unit" : "Satuan"}</span>
+      <span>{en ? "Unit" : "Satuan"}</span>
       <select
         id="f-unit"
         value={draft.unit}
@@ -243,7 +283,15 @@ export default function Profile({
   );
   const descriptionField = (
     <label className="field" htmlFor="f-description">
-      <span>{buyer ? "Product requirements" : "Deskripsi produk (bahasa Inggris)"}</span>
+      <span>
+        {buyer
+          ? en
+            ? "Product requirements"
+            : "Spesifikasi kebutuhan produk"
+          : en
+            ? "Product description (in English)"
+            : "Deskripsi produk (bahasa Inggris)"}
+      </span>
       <textarea
         id="f-description"
         required
@@ -252,16 +300,21 @@ export default function Profile({
         onChange={(ev) => field("description", ev.target.value)}
       />
       <small className="hint">
-        Mutu, kemasan, asal bahan dan informasi yang dicari pembeli.
+        {en
+          ? "Quality, packaging, origin, and key details buyers look for."
+          : "Mutu, kemasan, asal bahan dan informasi yang dicari pembeli."}
       </small>
     </label>
   );
   const checksField = (
     <fieldset className="readiness-checks">
-      <legend>Daftar kesiapan · {ready.total}%</legend>
+      <legend>
+        {en ? "Readiness checklist" : "Daftar kesiapan"} · {ready.total}%
+      </legend>
       <p>
-        Centang langkah yang sudah selesai. Setiap langkah berbobot sama.
-        Sesuaikan persyaratan dengan produk dan negara tujuan.
+        {en
+          ? "Check off completed steps. Every item carries equal weight. Adjust requirements to match your product and destination."
+          : "Centang langkah yang sudah selesai. Setiap langkah berbobot sama. Sesuaikan persyaratan dengan produk dan negara tujuan."}
       </p>
       {groups.map((g, gi) => (
         <div className="check-group" id={`step-${gi}`} key={g.label}>
@@ -294,7 +347,11 @@ export default function Profile({
               </label>
             ))
           ) : (
-            <p className="hint">Tidak ada langkah di kelompok ini.</p>
+            <p className="hint">
+              {en
+                ? "No steps in this group."
+                : "Tidak ada langkah di kelompok ini."}
+            </p>
           )}
         </div>
       ))}
@@ -307,7 +364,13 @@ export default function Profile({
       old &&
       old.sector !== draft.sector &&
       !confirm(
-        buyer ? "Replace your existing brief?" : "Ganti profil produk sebelumnya?",
+        buyer
+          ? en
+            ? "Replace your existing brief?"
+            : "Ganti brief pengadaan sebelumnya?"
+          : en
+            ? "Replace your existing product profile?"
+            : "Ganti profil produk sebelumnya?",
       )
     )
       return;
@@ -324,20 +387,26 @@ export default function Profile({
     return (
       <form className="surface brief-form" onSubmit={onSubmit}>
         <p>
-          Your company name and sourcing brief are visible to other accounts.
+          {en
+            ? "Your company name and sourcing brief are visible to other accounts."
+            : "Nama perusahaan dan brief pengadaan Anda dapat dilihat oleh akun pemasok lain."}
         </p>
         <div className="formgrid">
           {sectorField}
           {productField}
           {hsField}
           {destinationField}
-          {number("volume", "Minimum order (units)")}
+          {number("volume", en ? "Minimum order (units)" : "Pesanan minimum (unit)")}
           {unitField}
-          {number("price", "Min FOB (USD/unit)")}
-          {number("maxPrice", "Max FOB (USD/unit)")}
+          {number("price", en ? "Min FOB (USD/unit)" : "FOB Minimum (USD/unit)")}
+          {number("maxPrice", en ? "Max FOB (USD/unit)" : "FOB Maksimum (USD/unit)")}
         </div>
         <label className="field" htmlFor="f-certifications">
-          <span>Required certificates (comma separated)</span>
+          <span>
+            {en
+              ? "Required certificates (comma separated)"
+              : "Sertifikat yang dibutuhkan (pisahkan koma)"}
+          </span>
           <input
             id="f-certifications"
             maxLength={400}
@@ -347,27 +416,43 @@ export default function Profile({
         </label>
         {descriptionField}
         <button disabled={busy} className="btn">
-          Save brief <ArrowRight />
+          {en ? "Save brief" : "Simpan brief"} <ArrowRight />
         </button>
       </form>
     );
 
   return (
     <form className="profile-form" onSubmit={onSubmit}>
-      <section className="panel form-head" aria-label="Ringkasan kesiapan">
+      <section
+        className="panel form-head"
+        aria-label={en ? "Readiness summary" : "Ringkasan kesiapan"}
+      >
         <Ring
           value={ready.total}
           size={48}
           stroke={5}
-          ariaLabel={`Kesiapan ${ready.total} persen`}
+          ariaLabel={
+            en
+              ? `Readiness ${ready.total} percent`
+              : `Kesiapan ${ready.total} persen`
+          }
         />
         <div className="form-head-copy">
-          <strong>{ready.total}% siap ekspor</strong>
+          <strong>
+            {ready.total}% {en ? "export ready" : "siap ekspor"}
+          </strong>
           <span>
-            {list.length - ready.missing.length} dari {list.length} langkah
-            {ready.missing.length
-              ? ` · ${ready.missing.length} tersisa`
-              : " · semua selesai"}
+            {en
+              ? `${list.length - ready.missing.length} of ${list.length} steps${
+                  ready.missing.length
+                    ? ` · ${ready.missing.length} left`
+                    : " · all done"
+                }`
+              : `${list.length - ready.missing.length} dari ${list.length} langkah${
+                  ready.missing.length
+                    ? ` · ${ready.missing.length} tersisa`
+                    : " · semua selesai"
+                }`}
           </span>
         </div>
         <ol className="stepper">
@@ -403,8 +488,12 @@ export default function Profile({
           <section className="panel form-section" aria-labelledby="section-1">
             <header>
               <span className="section-chip">1 / 3</span>
-              <h2 id="section-1">Produk</h2>
-              <p>Identitas produk yang dilihat pembeli.</p>
+              <h2 id="section-1">{en ? "Product" : "Produk"}</h2>
+              <p>
+                {en
+                  ? "Product identity visible to international buyers."
+                  : "Identitas produk yang dilihat pembeli."}
+              </p>
             </header>
             <div className="formgrid">
               {sectorField}
@@ -417,20 +506,30 @@ export default function Profile({
           <section className="panel form-section" aria-labelledby="section-2">
             <header>
               <span className="section-chip">2 / 3</span>
-              <h2 id="section-2">Kapasitas &amp; harga</h2>
-              <p>Angka ini dipakai di skor kecocokan dan penawaran.</p>
+              <h2 id="section-2">
+                {en ? "Capacity & pricing" : "Kapasitas & harga"}
+              </h2>
+              <p>
+                {en
+                  ? "Used in matching scores and every export proposal."
+                  : "Angka ini dipakai di skor kecocokan dan penawaran."}
+              </p>
             </header>
             <div className="formgrid">
               {number(
                 "volume",
-                "Kapasitas per bulan (unit)",
-                "Jumlah yang bisa kamu kirim tiap bulan.",
+                en ? "Monthly capacity (units)" : "Kapasitas per bulan (unit)",
+                en
+                  ? "Quantity you can ship every month."
+                  : "Jumlah yang bisa kamu kirim tiap bulan.",
               )}
               {unitField}
               {number(
                 "price",
-                "Harga FOB (USD/unit)",
-                "Harga per unit sampai pelabuhan muat.",
+                en ? "FOB price (USD/unit)" : "Harga FOB (USD/unit)",
+                en
+                  ? "Unit price delivered to the loading port."
+                  : "Harga per unit sampai pelabuhan muat.",
               )}
               {destinationField}
             </div>
@@ -439,15 +538,16 @@ export default function Profile({
           <section className="fob-strip" aria-labelledby="fob-title">
             <div>
               <span className="eyebrow" id="fob-title">
-                Estimasi FOB saat ini
+                {en ? "Current FOB estimate" : "Estimasi FOB saat ini"}
               </span>
               <strong>
                 USD {draft.price ? draft.price.toFixed(2) : "0.00"} /{" "}
                 {draft.unit}
               </strong>
               <p>
-                Dari harga profil. Kalkulator menambahkan HPP, kemasan,
-                pengiriman dan margin.
+                {en
+                  ? "From your profile price. The calculator adds COGS, packaging, freight, and margin."
+                  : "Dari harga profil. Kalkulator menambahkan HPP, kemasan, pengiriman dan margin."}
               </p>
             </div>
             <button
@@ -457,22 +557,38 @@ export default function Profile({
               aria-controls="fob-calc"
               onClick={() => setCalcOpen(!calcOpen)}
             >
-              {calcOpen ? "Tutup kalkulator" : "Hitung ulang"}
+              {calcOpen
+                ? en
+                  ? "Close calculator"
+                  : "Tutup kalkulator"
+                : en
+                  ? "Recalculate"
+                  : "Hitung ulang"}
             </button>
           </section>
 
           {calcOpen && (
             <section className="panel calc-panel" id="fob-calc">
-              <h2>Hitung estimasi FOB</h2>
+              <h2>{en ? "Calculate FOB estimate" : "Hitung estimasi FOB"}</h2>
               <div className="formgrid">
-                {[
-                  "HPP per unit (Rp)",
-                  "Kemasan per unit (Rp)",
-                  "Biaya sampai muat kapal per kiriman (Rp)",
-                  "Jumlah unit per kiriman",
-                  "Margin penjualan (%)",
-                  "Kurs (Rp per USD)",
-                ].map((label, i) => (
+                {(en
+                  ? [
+                      "COGS per unit (IDR)",
+                      "Packaging per unit (IDR)",
+                      "Port & freight cost per shipment (IDR)",
+                      "Units per shipment",
+                      "Sales margin (%)",
+                      "Exchange rate (IDR per USD)",
+                    ]
+                  : [
+                      "HPP per unit (Rp)",
+                      "Kemasan per unit (Rp)",
+                      "Biaya sampai muat kapal per kiriman (Rp)",
+                      "Jumlah unit per kiriman",
+                      "Margin penjualan (%)",
+                      "Kurs (Rp per USD)",
+                    ]
+                ).map((label, i) => (
                   <label className="field" key={label} htmlFor={`cost-${i}`}>
                     <span>{label}</span>
                     <input
@@ -492,8 +608,9 @@ export default function Profile({
                 ))}
               </div>
               <p>
-                Jumlahkan HPP, kemasan dan biaya kiriman per unit. Bagi dengan
-                (1 − margin) dan kurs. Hasil dibulatkan ke atas ke sen terdekat.
+                {en
+                  ? "Sum COGS, packaging, and per-unit freight, then divide by (1 − margin) and exchange rate. Rounded up to the nearest cent."
+                  : "Jumlahkan HPP, kemasan dan biaya kiriman per unit. Bagi dengan (1 − margin) dan kurs. Hasil dibulatkan ke atas ke sen terdekat."}
               </p>
               {result !== null ? (
                 <button
@@ -501,11 +618,14 @@ export default function Profile({
                   className="btn"
                   onClick={() => amount("price", result.toFixed(2))}
                 >
-                  Gunakan USD {result.toFixed(2)} <ArrowRight />
+                  {en ? `Use USD ${result.toFixed(2)}` : `Gunakan USD ${result.toFixed(2)}`}{" "}
+                  <ArrowRight />
                 </button>
               ) : (
                 <p className="hint">
-                  Isi biaya, jumlah, dan kurs. Margin harus di bawah 100%.
+                  {en
+                    ? "Enter costs, quantity, and exchange rate. Margin must be below 100%."
+                    : "Isi biaya, jumlah, dan kurs. Margin harus di bawah 100%."}
                 </p>
               )}
             </section>
@@ -514,8 +634,14 @@ export default function Profile({
           <section className="panel form-section" aria-labelledby="section-3">
             <header>
               <span className="section-chip">3 / 3</span>
-              <h2 id="section-3">Dokumen &amp; publikasi</h2>
-              <p>Sertifikat dan langkah kesiapan sebelum menawarkan produk.</p>
+              <h2 id="section-3">
+                {en ? "Documents & publishing" : "Dokumen & publikasi"}
+              </h2>
+              <p>
+                {en
+                  ? "Certificates and readiness steps before offering your product."
+                  : "Sertifikat dan langkah kesiapan sebelum menawarkan produk."}
+              </p>
             </header>
             <div className="cert-grid">
               {CERT_SUGGESTIONS.map((cert) => {
@@ -529,13 +655,25 @@ export default function Profile({
                     onClick={() => toggleCert(cert)}
                   >
                     <span>{cert}</span>
-                    <small>{owned ? "Dimiliki" : "Belum"}</small>
+                    <small>
+                      {owned
+                        ? en
+                          ? "Owned"
+                          : "Dimiliki"
+                        : en
+                          ? "Not yet"
+                          : "Belum"}
+                    </small>
                   </button>
                 );
               })}
             </div>
             <label className="field" htmlFor="f-certifications">
-              <span>Sertifikat lain (pisahkan dengan koma)</span>
+              <span>
+                {en
+                  ? "Other certificates (comma separated)"
+                  : "Sertifikat lain (pisahkan dengan koma)"}
+              </span>
               <input
                 id="f-certifications"
                 maxLength={400}
@@ -549,16 +687,23 @@ export default function Profile({
           </section>
         </div>
 
-        <aside className="form-rail" aria-label="Rincian kesiapan dan FOB">
+        <aside
+          className="form-rail"
+          aria-label={en ? "Readiness and FOB summary" : "Rincian kesiapan dan FOB"}
+        >
           <section className="panel rail-card">
-            <h3>Kesiapan</h3>
+            <h3>{en ? "Readiness" : "Kesiapan"}</h3>
             <div className="rail-score">
               <Ring
                 value={ready.total}
                 size={96}
                 stroke={8}
-                caption="siap"
-                ariaLabel={`Kesiapan ${ready.total} persen`}
+                caption={en ? "ready" : "siap"}
+                ariaLabel={
+                  en
+                    ? `Readiness ${ready.total} percent`
+                    : `Kesiapan ${ready.total} persen`
+                }
               />
             </div>
             <ul className="rail-steps">
@@ -578,18 +723,20 @@ export default function Profile({
             </ul>
           </section>
           <section className="panel rail-card">
-            <h3>Kenapa ini penting</h3>
+            <h3>{en ? "Why this matters" : "Kenapa ini penting"}</h3>
             <p>
-              Skor kesiapan dan harga FOB dipakai pembeli untuk menilai
-              penawaran. Lengkapi dokumen sebelum mengirim penawaran pertama.
+              {en
+                ? "Readiness score and FOB pricing help buyers evaluate offers. Complete documents before sending your first proposal."
+                : "Skor kesiapan dan harga FOB dipakai pembeli untuk menilai penawaran. Lengkapi dokumen sebelum mengirim penawaran pertama."}
             </p>
           </section>
           <section className="panel rail-card">
-            <h3>Komposisi FOB</h3>
-            <FobDonut slices={slices} total={total} />
+            <h3>{en ? "FOB breakdown" : "Komposisi FOB"}</h3>
+            <FobDonut slices={slices} total={total} en={en} />
             <p className="hint">
-              Hitung ulang untuk melihat pembagian HPP, kemasan, pengiriman dan
-              margin.
+              {en
+                ? "Recalculate to inspect your COGS, packaging, freight, and margin shares."
+                : "Hitung ulang untuk melihat pembagian HPP, kemasan, pengiriman dan margin."}
             </p>
           </section>
         </aside>
@@ -597,7 +744,7 @@ export default function Profile({
 
       <div className="form-actions">
         <button disabled={busy} className="btn">
-          Simpan &amp; lanjut <ArrowRight />
+          {en ? "Save & continue" : "Simpan & lanjut"} <ArrowRight />
         </button>
       </div>
     </form>

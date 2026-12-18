@@ -7,7 +7,6 @@ import {
   Eye,
   EyeOff,
   LogIn,
-  Play,
   ShoppingBag,
 } from "lucide-react";
 import Brand from "@/components/ui/Brand";
@@ -25,21 +24,25 @@ export default function Login() {
     [error, setError] = useState(""),
     [sector, setSector] = useState<string>();
   const t = (a: string, b: string) => (en ? b : a);
+
   function choose(side: Role) {
     setRole(side);
     if (!languageChosen) setEn(side === "buyer");
     setError("");
   }
+
   function pickLang(next: boolean) {
     setEn(next);
     setLanguageChosen(true);
   }
+
   function restart() {
     setRole(undefined);
     setRegister(false);
     setShowPassword(false);
     setError("");
   }
+
   async function startDemo(side: Role) {
     setBusy(true);
     setError("");
@@ -49,6 +52,7 @@ export default function Login() {
       setBusy(false);
     }
   }
+
   function path(side: Role) {
     if (side === "buyer") return "/buyer/brief";
     if (sector) return "/dashboard/kesiapan?sector=" + sector;
@@ -59,6 +63,7 @@ export default function Login() {
         ? "/dashboard/kesiapan"
         : "/dashboard";
   }
+
   useEffect(() => {
     const query = new URLSearchParams(location.search),
       r = query.get("role");
@@ -68,13 +73,47 @@ export default function Login() {
     setEn(lang === "en" || (lang !== "id" && r === "buyer"));
     setSector(sectors.find((s) => s.id === query.get("sector"))?.id);
   }, []);
+
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "id";
   }, [en]);
+
+  const quickAccess = (
+    <section className="authQuick" aria-labelledby="quick-login-title">
+      <h2 id="quick-login-title">{t("Masuk cepat", "Quick access")}</h2>
+      <div className="authQuickActions">
+        <button
+          type="button"
+          className="authQuickBtn"
+          disabled={busy}
+          aria-label={t(
+            "Lanjut sebagai UMKM",
+            "Continue as UMKM / Supplier",
+          )}
+          onClick={() => startDemo("umkm")}
+        >
+          {t("Lanjut sebagai UMKM", "Continue as UMKM")}
+        </button>
+        <button
+          type="button"
+          className="authQuickBtn"
+          disabled={busy}
+          aria-label={t(
+            "Lanjut sebagai Pembeli",
+            "Continue as Buyer / Importer",
+          )}
+          onClick={() => startDemo("buyer")}
+        >
+          {t("Lanjut sebagai Pembeli", "Continue as Buyer")}
+        </button>
+      </div>
+    </section>
+  );
+
   return (
     <main className="login">
       <div className="loginbox">
-        <div className="between">
+        <div className="between authTop">
           <Brand showName />
           <div className="login-utils">
             <div
@@ -84,6 +123,7 @@ export default function Login() {
               aria-label={t("Bahasa", "Language")}
             >
               <button
+                type="button"
                 aria-pressed={!en}
                 aria-label="Indonesia"
                 onClick={() => pickLang(false)}
@@ -91,6 +131,7 @@ export default function Login() {
                 ID
               </button>
               <button
+                type="button"
                 aria-pressed={en}
                 aria-label="English"
                 onClick={() => pickLang(true)}
@@ -101,79 +142,69 @@ export default function Login() {
             <ThemeToggle />
           </div>
         </div>
+
         <header className="authHeading">
           <h1 id="login-title">
             {!role
-              ? t("Masuk sebagai", "Choose your role")
+              ? t("Masuk dengan akun", "Sign in to Exportara")
               : register
-                ? t("Buat akun", "Create account")
-                : t("Masuk", "Sign in")}
+                ? t("Buat akun baru", "Create account")
+                : t("Masuk dengan akun", "Sign in with account")}
           </h1>
           {!role ? (
-            <p>{t("Pilih peran untuk melanjutkan.", "Choose your role to continue.")}</p>
+            <p>
+              {t(
+                "Pilih peran akunmu atau gunakan akses cepat di bawah.",
+                "Select your account role or continue directly below.",
+              )}
+            </p>
           ) : (
             <div className="authRoleLine">
-              <span>
+              <span className="authRoleTag">
+                <i aria-hidden="true" />
                 {role === "buyer"
                   ? t("Pembeli / Importir", "Buyer / Importer")
                   : t("UMKM / Eksportir", "Supplier / Exporter")}
               </span>
-              <button disabled={busy} onClick={restart}>
+              <button type="button" disabled={busy} onClick={restart}>
                 <ArrowLeft aria-hidden="true" />
-                <span className="authLabel">{t("Kembali", "Back")}</span>
+                <span className="authLabel">
+                  {t("Ganti peran", "Change role")}
+                </span>
               </button>
             </div>
           )}
         </header>
+
         {!role ? (
           <>
             <div className="authRoles">
-              <div className="authRole">
-                <button className="btn full" onClick={() => choose("umkm")}>
-                  <span>
-                    <Box aria-hidden="true" />
-                    {t("UMKM / Eksportir", "Supplier / Exporter")}
-                  </span>
-                  <ArrowRight aria-hidden="true" />
-                </button>
-                <button
-                  className="authDemo"
-                  disabled={busy}
-                  aria-label={t(
-                    "Masuk dengan akun demo UMKM",
-                    "Enter the supplier demo account",
-                  )}
-                  onClick={() => startDemo("umkm")}
-                >
-                  <Play aria-hidden="true" />
-                  {t("Demo UMKM", "Try supplier demo")}
-                </button>
-              </div>
-              <div className="authRole">
-                <button
-                  className="btn dark full"
-                  onClick={() => choose("buyer")}
-                >
-                  <span>
-                    <ShoppingBag aria-hidden="true" />
-                    {t("Pembeli / Importir", "Buyer / Importer")}
-                  </span>
-                  <ArrowRight aria-hidden="true" />
-                </button>
-                <button
-                  className="authDemo"
-                  disabled={busy}
-                  aria-label={t(
-                    "Masuk dengan akun demo pembeli",
-                    "Enter the buyer demo account",
-                  )}
-                  onClick={() => startDemo("buyer")}
-                >
-                  <Play aria-hidden="true" />
-                  {t("Demo pembeli", "Try buyer demo")}
-                </button>
-              </div>
+              <button
+                type="button"
+                className="btn full"
+                onClick={() => choose("umkm")}
+              >
+                <span>
+                  <Box aria-hidden="true" />
+                  {t("UMKM / Eksportir", "Supplier / Exporter")}
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                className="btn dark full"
+                onClick={() => choose("buyer")}
+              >
+                <span>
+                  <ShoppingBag aria-hidden="true" />
+                  {t("Pembeli / Importir", "Buyer / Importer")}
+                </span>
+                <ArrowRight aria-hidden="true" />
+              </button>
             </div>
+
+            {quickAccess}
+
             <nav className="authHome">
               <a href="/">
                 <ArrowLeft aria-hidden="true" />
@@ -208,18 +239,22 @@ export default function Login() {
               }}
             >
               {register && (
-                <label>
-                  {t("Nama usaha", "Company name")}
+                <label className="authField">
+                  <span>{t("Nama usaha", "Company name")}</span>
                   <input
                     name="name"
                     required
                     maxLength={120}
                     autoComplete="organization"
+                    placeholder={t(
+                      "PT Karya Nusantara",
+                      "Sakura Imports Co.",
+                    )}
                   />
                 </label>
               )}
-              <label>
-                Email
+              <label className="authField">
+                <span>Email</span>
                 <input
                   name="email"
                   type="email"
@@ -228,7 +263,7 @@ export default function Login() {
                   placeholder={t("nama@perusahaan.com", "name@company.com")}
                 />
               </label>
-              <div>
+              <div className="authField">
                 <label htmlFor="login-password">
                   {t("Kata sandi", "Password")}
                 </label>
@@ -241,7 +276,9 @@ export default function Login() {
                     minLength={8}
                     maxLength={128}
                     aria-describedby={register ? "password-hint" : undefined}
-                    autoComplete={register ? "new-password" : "current-password"}
+                    autoComplete={
+                      register ? "new-password" : "current-password"
+                    }
                   />
                   <button
                     type="button"
@@ -275,32 +312,15 @@ export default function Login() {
                     : t("Masuk", "Sign in")}
               </button>
             </form>
-            <button
-              className="authDemo"
-              disabled={busy}
-              aria-label={
-                role === "umkm"
-                  ? t(
-                      "Masuk dengan akun demo UMKM",
-                      "Enter the supplier demo account",
-                    )
-                  : t(
-                      "Masuk dengan akun demo pembeli",
-                      "Enter the buyer demo account",
-                    )
-              }
-              onClick={() => startDemo(role)}
-            >
-              <Play aria-hidden="true" />
-              {role === "umkm"
-                ? t("Demo UMKM", "Try supplier demo")
-                : t("Coba demo pembeli", "Try buyer demo")}
-            </button>
+
             <div className="authSwitch">
-              {register
-                ? t("Sudah punya akun?", "Already have an account?")
-                : t("Belum punya akun?", "New to Exportara?")}
+              <span>
+                {register
+                  ? t("Sudah punya akun?", "Already have an account?")
+                  : t("Belum punya akun?", "New to Exportara?")}
+              </span>
               <button
+                type="button"
                 disabled={busy}
                 onClick={() => {
                   setRegister(!register);
@@ -308,7 +328,9 @@ export default function Login() {
                   setError("");
                 }}
               >
-                {register ? t("Masuk", "Sign in") : t("Daftar akun", "Create account")}
+                {register
+                  ? t("Masuk", "Sign in")
+                  : t("Daftar akun", "Create account")}
               </button>
             </div>
           </>

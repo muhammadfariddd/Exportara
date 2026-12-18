@@ -33,16 +33,30 @@ import { EmptyState, Skeleton } from "./ui/States";
 const POLL_ROOM_MS = 3000;
 const POLL_LIST_MS = 8000;
 const SUGGESTIONS = {
-  buyer: [
-    "Can you share the specs and MOQ?",
-    "What is your monthly capacity?",
-    "Can you send a sample?",
-  ],
-  umkm: [
-    "Bisa kirim spesifikasi lengkap?",
-    "Berapa kapasitas per bulan?",
-    "Apakah ada syarat sertifikat?",
-  ],
+  buyer: {
+    en: [
+      "Can you share the specs and MOQ?",
+      "What is your monthly capacity?",
+      "Can you send a sample?",
+    ],
+    id: [
+      "Bisakah kirim spesifikasi dan MOQ?",
+      "Berapa kapasitas per bulan?",
+      "Bisakah kirim sampel?",
+    ],
+  },
+  umkm: {
+    en: [
+      "Can we send the full specifications?",
+      "What certificates do you require?",
+      "How many units do you need per order?",
+    ],
+    id: [
+      "Bisa kami kirim spesifikasi lengkap?",
+      "Apakah ada syarat sertifikat?",
+      "Berapa jumlah pesanan per kiriman?",
+    ],
+  },
 };
 const STATUS_ID: Record<string, string> = {
   Sent: "Terkirim",
@@ -70,8 +84,14 @@ function when(iso: string, lang: string) {
     : date.toLocaleDateString(lang, { day: "2-digit", month: "short" });
 }
 
-export default function Consultations({ state }: { state: State }) {
-  const en = state.me.role === "buyer";
+export default function Consultations({
+  state,
+  en = state.me.role === "buyer",
+}: {
+  state: State;
+  en?: boolean;
+}) {
+  const isBuyer = state.me.role === "buyer";
   const lang = en ? "en" : "id";
   const [rooms, setRooms] = useState<ChatRoom[]>();
   const [room, setRoom] = useState<string>();
@@ -237,22 +257,22 @@ export default function Consultations({ state }: { state: State }) {
       x.last.toLowerCase().includes(q)
     );
   });
-  const listHref = en ? "/buyer/suppliers" : "/dashboard/pembeli";
-  const offersHref = en ? "/buyer/proposals" : "/dashboard/penawaran";
-  const briefHref = en ? "/buyer/brief" : "/dashboard/kesiapan";
+  const listHref = isBuyer ? "/buyer/suppliers" : "/dashboard/pembeli";
+  const offersHref = isBuyer ? "/buyer/proposals" : "/dashboard/penawaran";
+  const briefHref = isBuyer ? "/buyer/brief" : "/dashboard/kesiapan";
   const deal = detail?.deal;
   const buyerName = detail
-    ? en
+    ? isBuyer
       ? me.name
       : detail.room.counterpart.name
     : "";
   const supplierName = detail
-    ? en
+    ? isBuyer
       ? detail.room.counterpart.name
       : me.name
     : "";
   const mineAgreed = deal
-    ? en
+    ? isBuyer
       ? deal.buyerAgreed
       : deal.supplierAgreed
     : false;
@@ -584,7 +604,7 @@ export default function Consultations({ state }: { state: State }) {
                 </>
               )}
               {deal?.status === "agreed" && !deal.review && (
-                en ? (
+                isBuyer ? (
                   <form className="deal-review-form" onSubmit={review}>
                     <div
                       className="stars"
@@ -700,7 +720,7 @@ export default function Consultations({ state }: { state: State }) {
                 }
               />
               <div className="suggestions">
-                {SUGGESTIONS[me.role].map((s) => (
+                {SUGGESTIONS[isBuyer ? "buyer" : "umkm"][en ? "en" : "id"].map((s) => (
                   <button
                     type="button"
                     key={s}
@@ -762,7 +782,7 @@ export default function Consultations({ state }: { state: State }) {
                     size={72}
                     stroke={7}
                     suffix=""
-                    caption="skor"
+                    caption={en ? "score" : "skor"}
                     ariaLabel={`${
                       en ? "Match score" : "Skor kecocokan"
                     } ${score.total}`}
@@ -793,7 +813,13 @@ export default function Consultations({ state }: { state: State }) {
               <ul className="rail-links">
                 <li>
                   <a href={listHref}>
-                    {en ? "Browse suppliers" : "Lihat daftar pembeli"}{" "}
+                    {isBuyer
+                      ? en
+                        ? "Browse suppliers"
+                        : "Lihat daftar pemasok"
+                      : en
+                        ? "Browse buyers"
+                        : "Lihat daftar pembeli"}{" "}
                     <ArrowRight aria-hidden="true" />
                   </a>
                 </li>
@@ -805,7 +831,13 @@ export default function Consultations({ state }: { state: State }) {
                 </li>
                 <li>
                   <a href={briefHref}>
-                    {en ? "Edit brief" : "Edit profil"}{" "}
+                    {isBuyer
+                      ? en
+                        ? "Edit brief"
+                        : "Edit brief"
+                      : en
+                        ? "Edit profile"
+                        : "Edit profil"}{" "}
                     <ArrowRight aria-hidden="true" />
                   </a>
                 </li>
