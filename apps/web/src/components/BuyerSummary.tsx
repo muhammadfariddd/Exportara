@@ -11,6 +11,7 @@ import {
 import { matcher, weights } from "@exportara/matching";
 import { State, sectors, english } from "@/model";
 import Ring from "./ui/Ring";
+import { ProportionBar, ScoreCurve } from "./ui/KpiVisuals";
 
 function sectorLabel(id: string, en: boolean) {
   const idx = sectors.findIndex((s) => s.id === id);
@@ -25,39 +26,6 @@ const statusIdMap: Record<string, string> = {
   "Revision requested": "Revisi diminta",
   Declined: "Ditolak",
 };
-
-function Sparkline({
-  points,
-  light = false,
-}: {
-  points: number[];
-  light?: boolean;
-}) {
-  const max = Math.max(...points, 1);
-  const min = Math.min(...points, 0);
-  const span = Math.max(max - min, 1);
-  const coords = points.map((v, i) => {
-    const x = (i / Math.max(points.length - 1, 1)) * 180;
-    const y = 30 - ((v - min) / span) * 22;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  return (
-    <svg
-      className={"kpi-spark" + (light ? " kpi-spark-light" : "")}
-      viewBox="0 0 180 34"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <polyline
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points={coords.join(" ")}
-      />
-    </svg>
-  );
-}
 
 export default function BuyerSummary({
   state,
@@ -97,8 +65,8 @@ export default function BuyerSummary({
   const totalOffers = state.offers.length;
   const processedPct = totalOffers
     ? Math.round((processed.length / totalOffers) * 100)
-    : 100;
-  const pendingPct = 100 - processedPct;
+    : 0;
+  const pendingPct = totalOffers ? 100 - processedPct : 0;
 
   const actions = [
     {
@@ -181,15 +149,15 @@ export default function BuyerSummary({
           <strong className="kpi-value">{suppliers.length}</strong>
           <div className="kpi-meta">
             <span className="kpi-pill kpi-pill-sage">Top {topScore}/100</span>
-            <small>{en ? "ranked by brief fit" : "sesuai brief Anda"}</small>
+            <small>{en ? "ranked by brief fit" : "distribusi skor cocok"}</small>
           </div>
-          <Sparkline
+          <ScoreCurve
+            id="buyer-suppliers"
             light
-            points={
-              suppliers.length >= 3
-                ? suppliers.slice(0, 6).reverse().map((s) => s.total)
-                : [38, 52, 64, 71, Math.max(topScore, 75)]
-            }
+            values={suppliers
+              .slice(0, 8)
+              .map((s) => s.total)
+              .reverse()}
           />
         </article>
 
@@ -206,7 +174,16 @@ export default function BuyerSummary({
               {en ? "HS & capacity aligned" : "HS & kapasitas selaras"}
             </small>
           </div>
-          <Sparkline points={[20, 35, 30, 55, 62, 60 + strongMatches * 8]} />
+          <ProportionBar
+            total={suppliers.length}
+            parts={[
+              { value: strongMatches, tone: "sage" },
+              {
+                value: Math.max(suppliers.length - strongMatches, 0),
+                tone: "muted",
+              },
+            ]}
+          />
         </article>
 
         <article className="kpi-card">
@@ -222,7 +199,13 @@ export default function BuyerSummary({
               {processed.length} {en ? "reviewed" : "ditinjau"}
             </small>
           </div>
-          <Sparkline points={[12, 18, 16, 28, 34, 24 + totalOffers * 12]} />
+          <ProportionBar
+            total={totalOffers}
+            parts={[
+              { value: processed.length, tone: "navy" },
+              { value: awaiting.length, tone: "amber" },
+            ]}
+          />
         </article>
 
         <article className="kpi-card">
@@ -238,7 +221,16 @@ export default function BuyerSummary({
               {en ? "active sample requests" : "evaluasi sampel aktif"}
             </small>
           </div>
-          <Sparkline points={[10, 14, 22, 19, 26, 20 + samples.length * 15]} />
+          <ProportionBar
+            total={totalOffers}
+            parts={[
+              { value: samples.length, tone: "amber" },
+              {
+                value: Math.max(totalOffers - samples.length, 0),
+                tone: "muted",
+              },
+            ]}
+          />
         </article>
       </section>
 

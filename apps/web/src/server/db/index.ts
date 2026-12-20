@@ -48,8 +48,12 @@ CREATE TABLE IF NOT EXISTS chatbot_usage(
 type Row = Record<string, string>;
 export type Query = (sql: string, ...params: string[]) => Promise<Row[]>;
 async function initialize() {
-  if (process.env.DATABASE_URL) {
-    const url = process.env.DATABASE_URL;
+  const url =
+    process.env.DATABASE_URL ||
+    process.env.POSTGRES_URL ||
+    process.env.STORAGE_DATABASE_URL ||
+    process.env.NEON_DATABASE_URL;
+  if (url) {
     const isLocal = /localhost|127\.0\.0\.1/i.test(url);
     const disableSsl = /sslmode=disable/i.test(url);
     const pool = new Pool({

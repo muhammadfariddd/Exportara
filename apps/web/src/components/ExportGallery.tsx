@@ -10,7 +10,14 @@ export function GalleryCard({ activity, en }: { activity: Activity; en: boolean 
   return (
     <a className="activityCard" href={`/galeri/${activity.slug}`} data-gallery-link={activity.slug} data-gallery-direction="forward">
       <span className="activityFrame">
-        <img loading="lazy" src={activity.image} alt={copy.alt} data-gallery-photo={activity.slug} />
+        <img
+          loading="lazy"
+          src={activity.image}
+          width={activity.width}
+          height={activity.height}
+          alt={copy.alt}
+          data-gallery-photo={activity.slug}
+        />
       </span>
       <span className="activityCaption">{copy.title}<ArrowUpRight aria-hidden="true" /></span>
     </a>

@@ -70,8 +70,9 @@ export default function Home() {
   }
 
   const t = (id: string, enText: string) => (en ? enText : id);
-  const umkm = "/login?role=umkm",
-    buyer = "/login?role=buyer";
+  const langSuffix = en ? "&lang=en" : "";
+  const umkm = "/login?role=umkm" + langSuffix,
+    buyer = "/login?role=buyer" + langSuffix;
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setAnimated(!reduce.matches);
@@ -269,6 +270,8 @@ export default function Home() {
           <img
             className="scene"
             src="/images/landing/hero.webp"
+            width={1586}
+            height={992}
             fetchPriority="high"
             alt={t(
               "Batik, kopi, rempah, anyaman dan minyak perawatan",
@@ -297,6 +300,8 @@ export default function Home() {
             <div className="question" key={q}>
               <img
                 loading="lazy"
+                width={376}
+                height={502}
                 src={loadIntro ? sectors[[1, 3, 4][j]].image : undefined}
                 alt=""
               />
@@ -338,6 +343,8 @@ export default function Home() {
                 {stages.map((s, i) => (
                   <img
                     key={s}
+                    width={760}
+                    height={502}
                     data-current={i === active}
                     src={
                       loadStages ? "/images/landing/" + s + ".webp" : undefined
@@ -372,7 +379,7 @@ export default function Home() {
                     key={i}
                     aria-current={i === active ? "step" : undefined}
                     aria-controls={"step-" + i}
-                    aria-label={t("Langkah ", "Step ") + (i + 1) + ", " + l}
+                    aria-label={"0" + (i + 1) + " · " + l}
                     onClick={() => selectStep(i)}
                     onTouchEnd={(e) => {
                       // A browser may suppress the click immediately after a swipe.
@@ -452,7 +459,7 @@ export default function Home() {
                       </span>
                     ) : (
                       <>
-                        <img loading="lazy" src={loadSectors ? s.image : undefined} alt="" />
+                        <img loading="lazy" width={376} height={502} src={loadSectors ? s.image : undefined} alt="" />
                         <span className="between">
                           {t(s.label_id, english[i])}
                           <ArrowUpRight aria-hidden="true" />
@@ -489,7 +496,7 @@ export default function Home() {
           </div>
         </section>
         <section className="logoPreview">
-          <img src="/images/exportara-mark.svg" alt="" />
+          <img src="/images/exportara-mark.svg" width={298} height={239} alt="" />
           <div>
             <h2>{t("Di balik huruf E", "Behind the E")}</h2>
             <p>
@@ -509,6 +516,8 @@ export default function Home() {
           <img
             className="back"
             src={loadBuyers ? "/images/landing/buyer.webp" : undefined}
+            width={760}
+            height={502}
             loading="lazy"
             alt=""
           />
@@ -558,7 +567,7 @@ export default function Home() {
             </a>
           </nav>
         </div>
-        <SiteFooter en={en} tone="dark" />
+        <SiteFooter en={en} tone="dark" embedded />
       </footer>
       <LandingChatbot en={en} />
     </div>

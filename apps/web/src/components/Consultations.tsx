@@ -30,8 +30,8 @@ import {
 import Ring from "./ui/Ring";
 import { EmptyState, Skeleton } from "./ui/States";
 
-const POLL_ROOM_MS = 3000;
-const POLL_LIST_MS = 8000;
+const POLL_ROOM_MS = 5000;
+const POLL_LIST_MS = 12000;
 const SUGGESTIONS = {
   buyer: {
     en: [
@@ -87,14 +87,28 @@ function when(iso: string, lang: string) {
 export default function Consultations({
   state,
   en = state.me.role === "buyer",
+  initialRoom,
+  onReviewSent,
 }: {
   state: State;
   en?: boolean;
+  initialRoom?: string;
+  onReviewSent?: () => void;
 }) {
   const isBuyer = state.me.role === "buyer";
   const lang = en ? "en" : "id";
   const [rooms, setRooms] = useState<ChatRoom[]>();
-  const [room, setRoom] = useState<string>();
+  const [room, setRoom] = useState<string | undefined>(
+    () =>
+      initialRoom ||
+      (typeof window !== "undefined"
+        ? new URLSearchParams(window.location.search).get("room") || undefined
+        : undefined),
+  );
+
+  useEffect(() => {
+    if (initialRoom) setRoom(initialRoom);
+  }, [initialRoom]);
   const [detail, setDetail] = useState<ChatDetail>();
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -107,18 +121,18 @@ export default function Consultations({
   const shown = useRef(0);
 
   useEffect(() => {
-    const id = new URLSearchParams(location.search).get("room");
-    if (id) setRoom(id);
-  }, []);
-
-  useEffect(() => {
     let alive = true;
+    let pending = false;
     async function load() {
+      if (pending) return;
+      pending = true;
       try {
         const data = await chatRooms();
         if (alive) setRooms(data.rooms);
       } catch (e) {
         if (alive) setError((e as Error).message);
+      } finally {
+        pending = false;
       }
     }
     load();
@@ -221,6 +235,7 @@ export default function Consultations({
       setDetail(data);
       setRating(0);
       setReviewText("");
+      onReviewSent?.();
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -325,13 +340,24 @@ export default function Consultations({
             title={en ? "No consultation yet" : "Belum ada konsultasi"}
             action={
               <a className="btn" href={listHref}>
-                {en ? "Find suppliers" : "Cari pembeli"} <ArrowRight />
+                {isBuyer
+                  ? en
+                    ? "Find suppliers"
+                    : "Cari pemasok"
+                  : en
+                    ? "Find buyers"
+                    : "Cari pembeli"}{" "}
+                <ArrowRight />
               </a>
             }
           >
-            {en
-              ? "Open a supplier from the matching list and press Consult."
-              : "Buka daftar pembeli, lalu tekan Konsultasi pada salah satu pembeli."}
+            {isBuyer
+              ? en
+                ? "Open a supplier from the matching list and press Consult."
+                : "Buka katalog pemasok, lalu tekan Konsultasi pada salah satu pemasok."
+              : en
+                ? "Open a buyer from the matching list and press Consult."
+                : "Buka daftar pembeli, lalu tekan Konsultasi pada salah satu pembeli."}
           </EmptyState>
         )}
         {rooms?.length && !filteredRooms?.length ? (
@@ -589,9 +615,13 @@ export default function Consultations({
               ) : (
                 <>
                   <p className="hint">
-                    {en
-                      ? "No cart or checkout: agree here once you and the supplier have settled the details in this chat."
-                      : "Tanpa keranjang atau checkout: sepakati di sini setelah Anda dan pemasok menyetujui detail lewat chat ini."}
+                    {isBuyer
+                      ? en
+                        ? "No cart or checkout: agree here once you and the supplier have settled the details in this chat."
+                        : "Tanpa keranjang atau checkout: sepakati di sini setelah Anda dan pemasok menyetujui detail lewat chat ini."
+                      : en
+                        ? "No cart or checkout: agree here once you and the buyer have settled the details in this chat."
+                        : "Tanpa keranjang atau checkout: sepakati di sini setelah Anda dan pembeli menyetujui detail lewat chat ini."}
                   </p>
                   <button
                     type="button"
@@ -714,9 +744,13 @@ export default function Consultations({
                 value={draft}
                 onChange={(e) => setDraft(e.target.value)}
                 placeholder={
-                  en
-                    ? "Ask about product, capacity, price or samples…"
-                    : "Tanya soal produk, kapasitas, harga atau sampel…"
+                  isBuyer
+                    ? en
+                      ? "Ask about product, capacity, price or samples…"
+                      : "Tanya soal produk, kapasitas, harga atau sampel…"
+                    : en
+                      ? "Reply with product specs, capacity, FOB price or sample details…"
+                      : "Balas rincian spesifikasi, kapasitas, harga FOB, atau jadwal sampel…"
                 }
               />
               <div className="suggestions">
@@ -788,13 +822,27 @@ export default function Consultations({
                     } ${score.total}`}
                   />
                   <span>
-                    {en ? "Match with your brief" : "Kecocokan dengan brief"}
+                    {isBuyer
+                      ? en
+                        ? "Match with your brief"
+                        : "Kecocokan dengan brief"
+                      : en
+                        ? "Match with buyer brief"
+                        : "Kecocokan dengan pembeli"}
                   </span>
                 </div>
               )}
             </section>
             <section className="rail-card">
-              <h3>{en ? "Brief" : "Profil produk"}</h3>
+              <h3>
+                {isBuyer
+                  ? en
+                    ? "Supplier profile"
+                    : "Profil pemasok"
+                  : en
+                    ? "Buyer brief"
+                    : "Kebutuhan pembeli"}
+              </h3>
               {counterpartProfile ? (
                 <p>
                   {counterpartProfile.product} · {counterpartProfile.volume}{" "}

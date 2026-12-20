@@ -27,7 +27,12 @@ export default function Documents({
   return (
     <div className="docs-wrap">
       <div className="docs-toolbar">
-        <div className="seg-pills" role="tablist" aria-label={en ? "Document type" : "Jenis dokumen"}>
+        <div
+          className="seg-pills"
+          data-second={invoice ? "true" : "false"}
+          role="tablist"
+          aria-label={en ? "Document type" : "Jenis dokumen"}
+        >
           <button
             type="button"
             role="tab"
@@ -36,7 +41,7 @@ export default function Documents({
             className={"seg-pill" + (!invoice ? " active" : "")}
           >
             <FileCheck2 aria-hidden="true" />
-            Spec sheet
+            <span>{en ? "Spec sheet" : "Lembar spesifikasi"}</span>
           </button>
           <button
             type="button"
@@ -46,7 +51,7 @@ export default function Documents({
             className={"seg-pill" + (invoice ? " active" : "")}
           >
             <FileSpreadsheet aria-hidden="true" />
-            Proforma invoice
+            <span>{en ? "Proforma invoice" : "Proforma invoice"}</span>
           </button>
         </div>
         <button
@@ -80,6 +85,7 @@ export default function Documents({
           <label className="field">
             <span>{en ? "Buyer company name" : "Nama perusahaan pembeli"}</span>
             <input
+              name="consignee"
               value={to}
               onChange={(e) => setTo(e.target.value)}
               maxLength={120}
@@ -89,6 +95,7 @@ export default function Documents({
           <label className="field">
             <span>{en ? `Quantity (${p.unit})` : `Jumlah pesanan (${p.unit})`}</span>
             <input
+              name="order-quantity"
               type="number"
               min="1"
               max="100000000"
@@ -99,7 +106,12 @@ export default function Documents({
         </div>
       )}
 
-      <article className="sheet doc-sheet" lang="en" ref={sheet}>
+      <article
+        key={invoice ? "proforma" : "spec"}
+        className="sheet doc-sheet ws-doc-stage"
+        lang="en"
+        ref={sheet}
+      >
         <div className="doc-sheet-head">
           <div>
             <div className="eyebrow">{company} · Indonesia</div>
@@ -114,7 +126,7 @@ export default function Documents({
         </div>
         {invoice && (
           <p className="doc-buyer-line">
-            <strong>Consignee / Buyer:</strong> {to || "—"}
+            <strong>Consignee / Buyer:</strong> {to || "-"}
           </p>
         )}
         <h3>{p.product}</h3>

@@ -43,6 +43,43 @@ export const details = [
   ],
   [],
 ];
+const QUESTION_EN: Record<string, string> = {
+  "Periksa dokumen usaha dan pajak": "Verify business & tax documents",
+  "Konfirmasi kode HS produk": "Confirm product 6-digit HS code",
+  "Catat kapasitas produksi": "Record monthly production capacity",
+  "Hitung harga FOB": "Calculate FOB export price",
+  "Siapkan kemasan ekspor": "Prepare export-grade packaging",
+  "Siapkan label berbahasa Inggris": "Prepare English product labels",
+  "Catat komposisi, alergen dan masa simpan":
+    "Document ingredients, allergens & shelf life",
+  "Periksa izin edar dan ketentuan label":
+    "Verify distribution permits & labelling rules",
+  "Catat kadar air dan kelas mutu": "Record moisture content & quality grade",
+  "Periksa dokumen karantina untuk tujuan ekspor":
+    "Check phytosanitary / quarantine export documents",
+  "Dokumentasikan asal kayu atau rotan":
+    "Document timber or rattan origin (e.g. SVLK)",
+  "Ukur volume dan periksa perlakuan kemasan kayu":
+    "Measure crate volume & wood packaging treatment",
+  "Cantumkan komposisi serat dan ukuran":
+    "Specify fibre composition & sizing chart",
+  "Siapkan label perawatan dan data pewarna":
+    "Prepare care labels & dye safety data",
+  "Uji kemasan terhadap benturan": "Test packaging for drop & impact safety",
+  "Catat bahan dan hasil uji keamanan yang relevan":
+    "Record materials & relevant safety test results",
+  "Siapkan daftar bahan dan spesifikasi":
+    "Prepare full ingredient list & specifications",
+  "Periksa dokumen keamanan dan izin produk":
+    "Check safety dossier & product notifications",
+  "Catat asal bahan dan proses pengeringan":
+    "Document raw material origin & drying process",
+  "Periksa dokumen kesehatan dan mutu":
+    "Verify health certificates & quality lab results",
+};
+export function questionText(q: string, en: boolean): string {
+  return en ? QUESTION_EN[q] ?? q : q;
+}
 export function questions(id: string) {
   const index = sectors.findIndex((s) => s.id === id);
   return [

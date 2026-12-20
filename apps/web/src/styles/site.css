@@ -939,6 +939,12 @@ html:has(.landing) {
 .pageFooter.onDark .footerLegal a {
   color: var(--on-solid);
 }
+@media (min-width: 901px) {
+  body:has(.landingChat) .pageFooter,
+  body:has(.landingChat) .pageFooter.onDark {
+    padding-bottom: 104px;
+  }
+}
 @media (max-width: 900px) {
   .floating {
     inset: auto 0 calc(14px + env(safe-area-inset-bottom, 0px));
@@ -1250,7 +1256,8 @@ html:has(.landing[data-animate="false"]) {
   font-size: clamp(36px, 5.45vw, 108px);
   line-height: 1.1;
   font-weight: 490;
-  letter-spacing: -0.061em;
+  letter-spacing: -0.038em;
+  word-spacing: 0.04em;
 }
 .aboutPage h1 {
   margin: 9vw 0 5vw;
@@ -1301,7 +1308,10 @@ html:has(.landing[data-animate="false"]) {
 #filosofi-logo li span {
   width: 32px;
   height: 32px;
-  border: 1px solid var(--border);
+  border: 1.5px solid currentColor;
+  background: var(--surface-blue-soft);
+  color: var(--navy);
+  font-weight: 700;
   border-radius: 50%;
   display: grid;
   place-items: center;

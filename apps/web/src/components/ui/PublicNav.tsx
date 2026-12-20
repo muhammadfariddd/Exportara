@@ -2,7 +2,6 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { House, Info, BookOpen, Images, Menu, X, LogIn } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
 
 export function useLanguage() {
   const [en, setEn] = useState(false);
@@ -67,7 +66,6 @@ export default function PublicNav({
           <LogIn />
           {en ? "Log in" : "Masuk"}
         </a>
-        <ThemeToggle className="theme-toggle-nav" />
         <button
           ref={toggle}
           aria-expanded={expanded}

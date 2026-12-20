@@ -1,7 +1,15 @@
 "use client";
 import { useState, type FormEvent } from "react";
 import { fob, readiness } from "@exportara/matching";
-import { Listing, State, questions, sectors, english, empty } from "@/model";
+import {
+  Listing,
+  State,
+  questionText,
+  questions,
+  sectors,
+  english,
+  empty,
+} from "@/model";
 import { ArrowRight, Check } from "lucide-react";
 import Ring from "./ui/Ring";
 
@@ -98,17 +106,20 @@ export default function Profile({
   state,
   sector,
   save,
+  onRestoreSaved,
   busy,
   en = false,
 }: {
   state: State;
   sector?: string;
   save: (data: object) => void;
+  onRestoreSaved?: () => void;
   busy: boolean;
   en?: boolean;
 }) {
   const buyer = state.me.role === "buyer";
   const old = state.me.profile;
+  const replacingSector = Boolean(old && sector && old.sector !== sector);
   const [draft, set] = useState(
     old && (!sector || old.sector === sector) ? old : empty(sector),
   );
@@ -120,6 +131,17 @@ export default function Profile({
   const [version] = useState(state.me.updated);
   const [costs, setCosts] = useState(["", "0", "0", "1", "0", ""]);
   const [calcOpen, setCalcOpen] = useState(false);
+
+  function restoreSavedProfile() {
+    if (!old) return;
+    set(old);
+    setNumeric({
+      price: String(old.price || ""),
+      maxPrice: String(old.maxPrice || ""),
+      volume: String(old.volume || ""),
+    });
+    onRestoreSaved?.();
+  }
 
   function amount(key: keyof typeof numeric, value: string) {
     setNumeric({ ...numeric, [key]: value });
@@ -318,7 +340,7 @@ export default function Profile({
       </p>
       {groups.map((g, gi) => (
         <div className="check-group" id={`step-${gi}`} key={g.label}>
-          <h4>
+          <h3>
             <span className="step-num" aria-hidden="true">
               {gi + 1}
             </span>
@@ -327,7 +349,7 @@ export default function Profile({
               {g.items.filter((q) => draft.checks.includes(q)).length}/
               {g.items.length}
             </small>
-          </h4>
+          </h3>
           {g.items.length ? (
             g.items.map((q) => (
               <label className="check" key={q}>
@@ -343,7 +365,7 @@ export default function Profile({
                     )
                   }
                 />
-                <span>{q}</span>
+                <span>{questionText(q, en)}</span>
               </label>
             ))
           ) : (
@@ -423,6 +445,22 @@ export default function Profile({
 
   return (
     <form className="profile-form" onSubmit={onSubmit}>
+      {replacingSector && old && (
+        <div className="panel draft-sector-notice" role="note">
+          <p>
+            {en
+              ? `Preparing a draft for a new sector. Your saved profile (${old.product}) stays intact until you save.`
+              : `Sedang menyiapkan draf untuk sektor baru. Profil tersimpan sebelumnya (${old.product}) tetap aman hingga Anda menekan Simpan.`}
+          </p>
+          <button
+            type="button"
+            className="btn ghost"
+            onClick={restoreSavedProfile}
+          >
+            {en ? "Restore saved profile" : "Kembali ke profil tersimpan"}
+          </button>
+        </div>
+      )}
       <section
         className="panel form-head"
         aria-label={en ? "Readiness summary" : "Ringkasan kesiapan"}
@@ -685,6 +723,12 @@ export default function Profile({
             </label>
             {checksField}
           </section>
+
+          <div className="form-actions">
+            <button disabled={busy} className="btn">
+              {en ? "Save & continue" : "Simpan & lanjut"} <ArrowRight />
+            </button>
+          </div>
         </div>
 
         <aside
@@ -740,12 +784,6 @@ export default function Profile({
             </p>
           </section>
         </aside>
-      </div>
-
-      <div className="form-actions">
-        <button disabled={busy} className="btn">
-          {en ? "Save & continue" : "Simpan & lanjut"} <ArrowRight />
-        </button>
       </div>
     </form>
   );

@@ -274,14 +274,14 @@ const TOPICS: TopicEntry[] = [
     ],
     answerId: () =>
       "Exportara adalah ruang kerja ekspor dua arah yang menghubungkan UMKM Indonesia (8 sektor produk fisik) dengan pembeli internasional melalui 3 langkah utama:\n" +
-      "1. Cek kesiapan & harga FOB — pilih sektor produk, lengkapi daftar periksa kesiapan ekspor, dan hitung estimasi harga FOB dalam USD.\n" +
-      "2. Pilih pembeli yang cocok — bandingkan profil produkmu dengan kebutuhan buyer melalui skor kecocokan deterministik (0–100) beserta data pasar ekspor.\n" +
-      "3. Ajukan penawaran — susun Specification Sheet serta draf Proforma Invoice berbahasa Inggris, kirim penawaran, dan pantau balasan atau ruang konsultasi buyer di satu tempat.",
+      "1. Cek kesiapan & harga FOB: pilih sektor produk, lengkapi daftar periksa kesiapan ekspor, dan hitung estimasi harga FOB dalam USD.\n" +
+      "2. Pilih pembeli yang cocok: bandingkan profil produkmu dengan kebutuhan buyer melalui skor kecocokan deterministik (0–100) beserta data pasar ekspor.\n" +
+      "3. Ajukan penawaran: susun Specification Sheet serta draf Proforma Invoice berbahasa Inggris, kirim penawaran, dan pantau balasan atau ruang konsultasi buyer di satu tempat.",
     answerEn: () =>
       "Exportara is a two-sided export workspace connecting Indonesian SMEs (across 8 physical product sectors) with international buyers in 3 core steps:\n" +
-      "1. Check readiness & FOB price — choose a sector, complete an adaptive readiness checklist, and estimate your FOB unit price in US dollars.\n" +
-      "2. Find matching buyers — compare your product against buyer briefs using a transparent 0–100 deterministic score and verified trade data.\n" +
-      "3. Send an offer — generate an English Specification Sheet and draft Proforma Invoice, submit a snapshot proposal, and track buyer replies or consultation chats directly in Exportara.",
+      "1. Check readiness & FOB price: choose a sector, complete an adaptive readiness checklist, and estimate your FOB unit price in US dollars.\n" +
+      "2. Find matching buyers: compare your product against buyer briefs using a transparent 0–100 deterministic score and verified trade data.\n" +
+      "3. Send an offer: generate an English Specification Sheet and draft Proforma Invoice, submit a snapshot proposal, and track buyer replies or consultation chats directly in Exportara.",
   },
   {
     id: "guide-readiness",
@@ -434,14 +434,14 @@ const TOPICS: TopicEntry[] = [
       "Can I test with a 1-click demo account?",
     ],
     answerId: () =>
-      "Skor kecocokan di Exportara (0–100 poin) dihitung secara deterministik—bukan dikarang oleh AI—agar setiap angka transparan dan bisa diaudit dari 5 komponen:\n" +
+      "Skor kecocokan di Exportara (0–100 poin) dihitung secara deterministik (bukan dikarang oleh AI) agar setiap angka transparan dan bisa diaudit dari 5 komponen:\n" +
       `• Kode HS (${weights[0]} poin): 6 digit sama mendapat ${weights[0]} poin penuh; 4 digit pertama sama mendapat 18 poin.\n` +
       `• Deskripsi Produk (${weights[1]} poin): kemiripan teks TF-IDF antara spesifikasi produk dan kebutuhan buyer (disarankan memakai bahasa Inggris).\n` +
       `• Kapasitas vs MOQ (${weights[2]} poin): penuh jika kapasitas bulanan ≥ volume minimum buyer pada satuan yang sama (kg, pcs, m, atau L).\n` +
       `• Sertifikasi (${weights[3]} poin): proporsi sertifikat yang diminta buyer yang sudah dimiliki UMKM (beserta daftar sertifikat yang masih kurang).\n` +
       `• Harga FOB (${weights[4]} poin): penuh jika harga masuk rentang anggaran buyer pada satuan yang sama.`,
     answerEn: () =>
-      "Exportara's 0–100 matching score is 100% deterministic—never guessed by AI—summing five explainable components:\n" +
+      "Exportara's 0–100 matching score is 100% deterministic (never guessed by AI), summing five explainable components:\n" +
       `• HS Code (${weights[0]} pts): exact 6-digit match earns ${weights[0]} pts; matching first 4 digits earns 18 pts.\n` +
       `• Product Description (${weights[1]} pts): symmetric TF-IDF cosine similarity between supplier specs and buyer brief (English recommended).\n` +
       `• Supply Capacity vs MOQ (${weights[2]} pts): full points when monthly capacity meets or exceeds buyer MOQ in the same unit (kg, pcs, m, or L).\n` +
@@ -526,13 +526,13 @@ const TOPICS: TopicEntry[] = [
     ],
     answerId: () =>
       "Sebelum mengirim penawaran ke buyer, Pusat Dokumen di Exportara membantu UMKM menyusun dua dokumen standar berbahasa Inggris dari profil produk:\n" +
-      "• Specification Sheet — merangkum kode HS, deskripsi, kapasitas, satuan, sertifikasi, kemasan, dan pelabuhan muat.\n" +
-      "• Draf Proforma Invoice — mencantumkan penerima (buyer), kuantitas pesanan, harga satuan FOB (USD), serta nilai total, siap dicetak atau disimpan sebagai PDF.\n\n" +
+      "• Specification Sheet: merangkum kode HS, deskripsi, kapasitas, satuan, sertifikasi, kemasan, dan pelabuhan muat.\n" +
+      "• Draf Proforma Invoice: mencantumkan penerima (buyer), kuantitas pesanan, harga satuan FOB (USD), serta nilai total, siap dicetak atau disimpan sebagai PDF.\n\n" +
       "Saat penawaran dikirim, sistem menyimpan snapshot spesifikasi sehingga data yang ditinjau buyer tetap konsisten, lalu kamu dapat berdiskusi lewat ruang Konsultasi (chat) dan memantau status balasan atau permintaan sampel.",
     answerEn: () =>
       "Exportara's Document Center generates two standard English trade documents directly from your product profile:\n" +
-      "• Specification Sheet — detailing HS code, product specs, monthly capacity, certifications, and loading port.\n" +
-      "• Draft Proforma Invoice — populated with buyer details, order quantity, FOB unit price (USD), and total amount, ready to print or save as PDF.\n\n" +
+      "• Specification Sheet: detailing HS code, product specs, monthly capacity, certifications, and loading port.\n" +
+      "• Draft Proforma Invoice: populated with buyer details, order quantity, FOB unit price (USD), and total amount, ready to print or save as PDF.\n\n" +
       "When you submit an offer, Exportara locks a specification snapshot so the buyer reviews the exact terms sent, and both sides can follow up via built-in B2B Consultation chat and status updates.",
   },
   {
@@ -581,7 +581,7 @@ const TOPICS: TopicEntry[] = [
     answerEn: () =>
       "Supply Capacity and Certifications each account for 20 points in Exportara's matching score:\n" +
       "• Capacity vs MOQ: Record monthly supply capacity using a standard unit (`kg`, `pcs`, `m`, or `L`). Units must match the buyer brief so capacity and FOB price comparisons remain accurate.\n" +
-      "• Certifications: List held certificates separated by commas (e.g. HACCP, Halal, ISO, SVLK for timber,Organic). Exportara highlights any missing certificates per buyer so you know what to prepare before pitching.",
+      "• Certifications: List held certificates separated by commas (e.g. HACCP, Halal, ISO, SVLK for timber, Organic). Exportara highlights any missing certificates per buyer so you know what to prepare before pitching.",
   },
   {
     id: "guide-buyers",
@@ -619,15 +619,15 @@ const TOPICS: TopicEntry[] = [
     ],
     answerId: () =>
       "Untuk pembeli internasional (importir), Exportara menyediakan Portal Buyer khusus berbahasa Inggris (`/buyer`):\n" +
-      "• Buat Buyer Brief — tentukan sektor komoditas, kode HS 6 digit, MOQ & satuan, rentang harga target FOB (USD), serta sertifikasi yang dibutuhkan.\n" +
-      "• Rekomendasi Pemasok & Katalog UMKM — lihat peringkat kecocokan pemasok Indonesia secara transparan beserta rincian 5 komponen.\n" +
-      "• Kelola Penawaran & Konsultasi — terima penawaran masuk (lengkap dengan snapshot spesifikasi), buka ruang chat konsultasi, minta sampel, atau setujui kesepakatan.\n" +
+      "• Buat Buyer Brief: tentukan sektor komoditas, kode HS 6 digit, MOQ & satuan, rentang harga target FOB (USD), serta sertifikasi yang dibutuhkan.\n" +
+      "• Rekomendasi Pemasok & Katalog UMKM: lihat peringkat kecocokan pemasok Indonesia secara transparan beserta rincian 5 komponen.\n" +
+      "• Kelola Penawaran & Konsultasi: terima penawaran masuk (lengkap dengan snapshot spesifikasi), buka ruang chat konsultasi, minta sampel, atau setujui kesepakatan.\n" +
       "Catatan transparansi: Akun buyer terdaftar membalas langsung di aplikasi, sedangkan profil buyer referensi dari dataset ditandai jelas sebagai referensi/simulasi.",
     answerEn: () =>
       "International buyers have a dedicated English workspace in Exportara (`/buyer`):\n" +
-      "• Create a Buyer Brief — specify your target product, 6-digit HS code, required volume (MOQ & unit), target FOB USD price range, and mandatory certifications.\n" +
-      "• Ranked Indonesian Suppliers — review matched Indonesian SMEs with a transparent 5-part 0–100 score breakdown.\n" +
-      "• Incoming Proposals & Consultation Chat — inspect immutable offer snapshots, message suppliers in B2B consultation rooms, request samples, and confirm deals. Registered accounts reply live, while curated reference profiles are transparently labelled.",
+      "• Create a Buyer Brief: specify your target product, 6-digit HS code, required volume (MOQ & unit), target FOB USD price range, and mandatory certifications.\n" +
+      "• Ranked Indonesian Suppliers: review matched Indonesian SMEs with a transparent 5-part 0–100 score breakdown.\n" +
+      "• Incoming Proposals & Consultation Chat: inspect immutable offer snapshots, message suppliers in B2B consultation rooms, request samples, and confirm deals. Registered accounts reply live, while curated reference profiles are transparently labelled.",
   },
   {
     id: "guide-demo-access",
@@ -713,11 +713,11 @@ const TOPICS: TopicEntry[] = [
     ],
     answerId: () =>
       "Exportara dirancang sebagai ruang kerja persiapan dan pencocokan ekspor B2B, bukan marketplace ritel:\n" +
-      "• Tidak ada keranjang belanja, checkout, atau pemrosesan pembayaran di dalam aplikasi—transaksi pembayaran dan pengapalan disepakati langsung antara UMKM dan buyer setelah penawaran cocok.\n" +
+      "• Tidak ada keranjang belanja, checkout, atau pemrosesan pembayaran di dalam aplikasi; transaksi pembayaran dan pengapalan disepakati langsung antara UMKM dan buyer setelah penawaran cocok.\n" +
       "• Panduan kesiapan, kode HS, dan draf dokumen (Spec Sheet & Proforma Invoice) merupakan alat bantu persiapan awal, bukan nasihat hukum, pajak, atau jaminan kelulusan bea cukai resmi.",
     answerEn: () =>
       "Exportara is a B2B export readiness and matching workspace, not a transactional marketplace:\n" +
-      "• There is no shopping cart, checkout, or payment gateway—payment terms and freight bookings are finalized directly between supplier and buyer once an offer aligns.\n" +
+      "• There is no shopping cart, checkout, or payment gateway; payment terms and freight bookings are finalized directly between supplier and buyer once an offer aligns.\n" +
       "• Readiness checklists, HS references, and draft documents (Spec Sheet & Proforma Invoice) serve as preparation tools, not formal legal, tax, or customs brokerage guarantees.",
   },
 ];

@@ -1,5 +1,13 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import {
+  MouseEvent as ReactMouseEvent,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from "react";
 import {
   ArrowRight,
   ArrowLeftRight,
@@ -34,6 +42,7 @@ import {
   destination,
 } from "@/model";
 import ThemeToggle from "./ui/ThemeToggle";
+import { useDocumentTitle } from "./ui/useDocumentTitle";
 import Matches from "./Matches";
 import Profile from "./Profile";
 import Documents from "./Documents";
@@ -159,6 +168,8 @@ function initialsFrom(name?: string) {
 export default function Workspace({ role, tab }: { role: Role; tab: string }) {
   const isBuyer = role === "buyer",
     base = destination(role);
+  const [activeTab, setActiveTab] = useState(tab);
+  const [queryString, setQueryString] = useState("");
   const [en, setEn] = useState(isBuyer);
   const [state, setState] = useState<State>(),
     [busy, setBusy] = useState(false),
@@ -166,7 +177,112 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
     [profileOpen, setProfileOpen] = useState(false);
 
   const profileMenuRef = useRef<HTMLDivElement>(null);
+  const topNavRef = useRef<HTMLElement>(null);
+  const sideDockRef = useRef<HTMLElement>(null);
+  const [topPill, setTopPill] = useState({
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    ready: false,
+    animate: false,
+  });
+  const [dockPill, setDockPill] = useState({
+    x: 0,
+    y: 0,
+    w: 0,
+    h: 0,
+    visible: false,
+    ready: false,
+    animate: false,
+  });
   const langKey = `exportara-ws-lang-${role}`;
+
+  const items = NAV_ITEMS[role];
+  const validTabIds = useMemo(() => new Set(items.map((x) => x.id)), [items]);
+
+  const parseWorkspaceTab = useCallback(
+    (pathname: string): string | null => {
+      const clean = pathname.replace(/\/+$/, "") || "/";
+      if (clean === base) return "";
+      if (clean.startsWith(base + "/")) {
+        const slug = clean.slice(base.length + 1);
+        if (!slug.includes("/") && validTabIds.has(slug)) return slug;
+      }
+      return null;
+    },
+    [base, validTabIds],
+  );
+
+  useEffect(() => {
+    setActiveTab(tab);
+  }, [tab]);
+
+  useEffect(() => {
+    function syncFromLocation() {
+      const parsed = parseWorkspaceTab(window.location.pathname);
+      if (parsed !== null) setActiveTab(parsed);
+      setQueryString(window.location.search);
+    }
+    syncFromLocation();
+    window.addEventListener("popstate", syncFromLocation);
+    return () => window.removeEventListener("popstate", syncFromLocation);
+  }, [parseWorkspaceTab]);
+
+  const navigateWorkspace = useCallback(
+    (nextTab: string, nextSearch = "", replace = false) => {
+      const nextUrl = base + (nextTab ? "/" + nextTab : "") + nextSearch;
+      const curUrl = window.location.pathname + window.location.search;
+      if (nextUrl !== curUrl) {
+        if (replace) window.history.replaceState(null, "", nextUrl);
+        else window.history.pushState(null, "", nextUrl);
+      }
+      setActiveTab(nextTab);
+      setQueryString(nextSearch);
+      setProfileOpen(false);
+      if (window.scrollY > 72) {
+        const reduced = window.matchMedia(
+          "(prefers-reduced-motion: reduce)",
+        ).matches;
+        window.scrollTo({ top: 0, behavior: reduced ? "auto" : "smooth" });
+      }
+    },
+    [base],
+  );
+
+  function onShellClick(e: ReactMouseEvent<HTMLDivElement>) {
+    if (
+      e.defaultPrevented ||
+      e.button !== 0 ||
+      e.metaKey ||
+      e.ctrlKey ||
+      e.shiftKey ||
+      e.altKey
+    ) {
+      return;
+    }
+    const anchor = (e.target as Element | null)?.closest(
+      "a[href]",
+    ) as HTMLAnchorElement | null;
+    if (
+      !anchor ||
+      (anchor.target && anchor.target !== "_self") ||
+      anchor.hasAttribute("download")
+    ) {
+      return;
+    }
+    let url: URL;
+    try {
+      url = new URL(anchor.href, window.location.origin);
+    } catch {
+      return;
+    }
+    if (url.origin !== window.location.origin) return;
+    const nextTab = parseWorkspaceTab(url.pathname);
+    if (nextTab === null) return;
+    e.preventDefault();
+    navigateWorkspace(nextTab, url.search);
+  }
 
   useEffect(() => {
     try {
@@ -188,35 +304,41 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
     } catch {}
   }
 
-  const items = NAV_ITEMS[role],
-    index = items.findIndex((item) => item.id === tab);
+  const index = items.findIndex((item) => item.id === activeTab);
   const href = (i: number) => base + (i ? "/" + items[i].id : "");
+
+  const activeItem = items[index] ?? items[0];
+  useDocumentTitle(
+    activeItem
+      ? `${en ? activeItem.titleEn : activeItem.titleId} | Exportara`
+      : "Exportara",
+  );
 
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "id";
-    const active = items[index] ?? items[0];
-    if (active) {
-      document.title = `${en ? active.titleEn : active.titleId} | Exportara`;
+  }, [en]);
+
+  const loadWorkspace = useCallback(async () => {
+    const res = await fetch("/api/workspace", { cache: "no-store" });
+    if (res.status === 401) {
+      location.replace("/login?role=" + role);
+      return undefined;
     }
-  }, [en, index, items]);
+    const data = (await res.json()) as State & { error?: string };
+    if (!res.ok) throw Error(data.error || "Request failed");
+    if (data.me.role !== role) {
+      location.replace(destination(data.me.role));
+      return undefined;
+    }
+    return data;
+  }, [role]);
 
   useEffect(() => {
     let alive = true;
     async function load() {
       try {
-        const res = await fetch("/api/workspace", { cache: "no-store" });
-        if (!alive) return;
-        if (res.status === 401) {
-          location.replace("/login?role=" + role);
-          return;
-        }
-        const data = await res.json();
-        if (!res.ok) throw Error(data.error);
-        if (data.me.role !== role) {
-          location.replace(destination(data.me.role));
-          return;
-        }
-        if (alive) setState(data);
+        const data = await loadWorkspace();
+        if (alive && data) setState(data);
       } catch (e) {
         if (alive) setError((e as Error).message);
       }
@@ -228,14 +350,73 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
             if (!document.hidden) load();
           }, 10000)
         : undefined;
-    document
-      .querySelector(".ws-topnav [aria-current='page']")
-      ?.scrollIntoView({ inline: "center", block: "nearest" });
     return () => {
       alive = false;
       clearInterval(timer);
     };
-  }, [index, role]);
+  }, [index, loadWorkspace]);
+
+  const attention = state
+    ? state.offers.filter((o) => o.status !== "Declined").length
+    : 0;
+
+  useLayoutEffect(() => {
+    const nav = topNavRef.current;
+    if (!nav) return;
+    const measure = () => {
+      const el = nav.querySelector<HTMLElement>("[aria-current='page']");
+      if (!el) return;
+      setTopPill((prev) => ({
+        x: el.offsetLeft,
+        y: el.offsetTop,
+        w: el.offsetWidth,
+        h: el.offsetHeight,
+        ready: true,
+        animate: prev.ready,
+      }));
+    };
+    measure();
+    const activeEl = nav.querySelector<HTMLElement>("[aria-current='page']");
+    if (activeEl && nav.scrollWidth > nav.clientWidth + 4) {
+      const reduced = window.matchMedia(
+        "(prefers-reduced-motion: reduce)",
+      ).matches;
+      activeEl.scrollIntoView({
+        inline: "center",
+        block: "nearest",
+        behavior: reduced ? "auto" : "smooth",
+      });
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(nav);
+    nav.querySelectorAll("a").forEach((a) => ro.observe(a));
+    return () => ro.disconnect();
+  }, [activeTab, en, attention]);
+
+  useLayoutEffect(() => {
+    const dock = sideDockRef.current;
+    if (!dock) return;
+    const measure = () => {
+      const el = dock.querySelector<HTMLElement>("[aria-current='page']");
+      if (!el || el.offsetWidth === 0) {
+        setDockPill((prev) => ({ ...prev, visible: false }));
+        return;
+      }
+      setDockPill((prev) => ({
+        x: el.offsetLeft,
+        y: el.offsetTop,
+        w: el.offsetWidth,
+        h: el.offsetHeight,
+        visible: true,
+        ready: true,
+        animate: prev.ready && prev.visible,
+      }));
+    };
+    measure();
+    const ro = new ResizeObserver(measure);
+    ro.observe(dock);
+    return () => ro.disconnect();
+  }, [activeTab]);
 
   useEffect(() => {
     if (!profileOpen) return;
@@ -260,9 +441,12 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
     setError("");
     try {
       const { room } = await chatConsult(id);
-      location.assign(base + "/chat?room=" + encodeURIComponent(room));
+      const fresh = await loadWorkspace().catch(() => undefined);
+      if (fresh) setState(fresh);
+      navigateWorkspace("chat", "?room=" + encodeURIComponent(room));
     } catch (e) {
       setError((e as Error).message);
+    } finally {
       setBusy(false);
     }
   }
@@ -272,7 +456,16 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
     setError("");
     try {
       await request({ ...data, account: state!.me.id });
-      location.assign(to);
+      const targetUrl = new URL(to, window.location.origin);
+      const nextTab = parseWorkspaceTab(targetUrl.pathname);
+      if (nextTab !== null) {
+        const fresh = await loadWorkspace();
+        if (fresh) setState(fresh);
+        navigateWorkspace(nextTab, targetUrl.search);
+        setBusy(false);
+      } else {
+        location.assign(to);
+      }
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -281,14 +474,14 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
 
   const profile = state?.me.profile;
   const ready = profile && readiness(questions(profile.sector), profile.checks);
+  const searchParams = useMemo(
+    () => new URLSearchParams(queryString),
+    [queryString],
+  );
   const target = state
-    ? sectors.find(
-        (x) => x.id === new URLSearchParams(location.search).get("sector"),
-      )?.id
+    ? sectors.find((x) => x.id === searchParams.get("sector"))?.id
     : undefined;
-  const attention = state
-    ? state.offers.filter((o) => o.status !== "Declined").length
-    : 0;
+  const roomParam = searchParams.get("room") || undefined;
 
   const firstActionTitle = en ? items[1].titleEn : items[1].titleId;
   const setup = (
@@ -323,7 +516,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
 
   const currentItem = items[index];
   const page = currentItem ? (en ? currentItem.titleEn : currentItem.titleId) : "404";
-  const subtitlePair = subtitles[role][tab];
+  const subtitlePair = subtitles[role][activeTab];
   const pageSubtitle = subtitlePair ? (en ? subtitlePair[1] : subtitlePair[0]) : "";
   const sectorIdx = profile
     ? sectors.findIndex((s) => s.id === profile.sector)
@@ -333,10 +526,10 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
       ? en
         ? english[sectorIdx]
         : sectors[sectorIdx].label_id
-      : profile?.sector ?? "—";
+      : profile?.sector ?? "-";
 
   return (
-    <div className="workspace-shell">
+    <div className="workspace-shell" onClick={onShellClick}>
       <header className="ws-topbar">
         <div className="ws-topbar-inner">
           <a href="/" className="ws-brand" aria-label="Exportara">
@@ -347,9 +540,22 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
           </a>
 
           <nav
+            ref={topNavRef}
             className="ws-topnav"
+            data-pill-ready={topPill.ready ? "true" : undefined}
             aria-label={en ? "Workspace sections" : "Navigasi ruang kerja"}
           >
+            <span
+              className="ws-nav-indicator"
+              aria-hidden="true"
+              data-ready={topPill.ready ? "true" : undefined}
+              data-animate={topPill.animate ? "true" : undefined}
+              style={{
+                transform: `translate3d(${topPill.x}px, ${topPill.y}px, 0)`,
+                width: `${topPill.w}px`,
+                height: `${topPill.h}px`,
+              }}
+            />
             {items.map((item, i) => {
               const Icon = tabIcons[role][i];
               const label = en ? item.navEn : item.navId;
@@ -363,7 +569,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                 <a
                   key={item.id}
                   href={href(i)}
-                  aria-current={tab === item.id ? "page" : undefined}
+                  aria-current={activeTab === item.id ? "page" : undefined}
                   aria-label={count ? `${fullTitle}, ${count}` : fullTitle}
                 >
                   <Icon aria-hidden="true" />
@@ -405,6 +611,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
 
             <div
               className="ws-lang-switch"
+              data-en={en ? "true" : "false"}
               role="group"
               aria-label={en ? "Language" : "Bahasa"}
             >
@@ -423,6 +630,8 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                 EN
               </button>
             </div>
+
+            <ThemeToggle className="ws-circle-btn ws-topbar-theme" en={en} />
 
             <a
               href={href(3)}
@@ -450,7 +659,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                 aria-haspopup="menu"
                 aria-label={
                   state?.me.name
-                    ? `${state.me.name} (${en ? "Account menu" : "Menu akun"})`
+                    ? `${initialsFrom(state.me.name)} · ${state.me.name} (${en ? "Account menu" : "Menu akun"})`
                     : en
                       ? "Account menu"
                       : "Menu akun"
@@ -546,9 +755,22 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
       </header>
 
       <nav
+        ref={sideDockRef}
         className="ws-side-dock"
+        data-pill-ready={dockPill.visible ? "true" : undefined}
         aria-label={en ? "Quick navigation" : "Navigasi cepat"}
       >
+        <span
+          className="ws-dock-indicator"
+          aria-hidden="true"
+          data-visible={dockPill.visible ? "true" : undefined}
+          data-animate={dockPill.animate ? "true" : undefined}
+          style={{
+            transform: `translate3d(${dockPill.x}px, ${dockPill.y}px, 0)`,
+            width: `${dockPill.w}px`,
+            height: `${dockPill.h}px`,
+          }}
+        />
         {DOCK_INDICES.map((i) => {
           const item = items[i];
           const Icon = tabIcons[role][i];
@@ -558,7 +780,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
               key={item.id}
               href={href(i)}
               className="ws-dock-btn"
-              aria-current={tab === item.id ? "page" : undefined}
+              aria-current={activeTab === item.id ? "page" : undefined}
               aria-label={title}
               title={title}
             >
@@ -566,12 +788,13 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
             </a>
           );
         })}
-        <ThemeToggle className="ws-dock-btn ws-dock-theme" />
+        <ThemeToggle className="ws-dock-btn ws-dock-theme" en={en} />
       </nav>
 
       <main className="workspace">
         <div className="workspace-main">
-          <header className="ws-head">
+          <div key={activeTab} className="ws-tab-stage">
+            <header className="ws-head">
             <div className="ws-title-row">
               <div className="ws-title">
                 <h1>{page}</h1>
@@ -643,10 +866,12 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
 
                 {index === 1 && (
                   <Profile
+                    key={`${state.me.id}-${state.me.updated}-${target ?? ""}`}
                     busy={busy}
                     state={state}
                     sector={target}
                     save={(data) => submit(data, base)}
+                    onRestoreSaved={() => navigateWorkspace(activeTab, "", true)}
                     en={en}
                   />
                 )}
@@ -735,8 +960,8 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                             </span>
                             <strong>
                               {profile
-                                ? `USD ${profile.price}–${profile.maxPrice}`
-                                : "—"}
+                                ? `USD ${profile.price}-${profile.maxPrice}`
+                                : "-"}
                             </strong>
                             <small>
                               {profile
@@ -763,7 +988,20 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                     <Markets state={state} en={en} />
                   ))}
 
-                {index === 6 && <Consultations state={state} en={en} />}
+                {index === 6 && (
+                  <Consultations
+                    state={state}
+                    en={en}
+                    initialRoom={roomParam}
+                    onReviewSent={() => {
+                      void loadWorkspace()
+                        .then((fresh) => {
+                          if (fresh) setState(fresh);
+                        })
+                        .catch(() => {});
+                    }}
+                  />
+                )}
 
                 {!state.demo && index === (isBuyer ? 5 : 0) && (
                   <details className="panel danger-panel">
@@ -811,11 +1049,12 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                 )}
               </>
             )}
+            </div>
           </div>
         </div>
       </main>
 
-      <LandingChatbot en={en} workspaceRole={role} workspaceTab={tab} />
+      <LandingChatbot en={en} workspaceRole={role} workspaceTab={activeTab} />
     </div>
   );
 }

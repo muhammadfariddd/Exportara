@@ -1,8 +1,10 @@
 "use client";
-import { useEffect } from "react";
-import { ArrowDown, ArrowUpRight } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import PublicNav, { useLanguage } from "@/components/ui/PublicNav";
 import SiteFooter from "@/components/ui/SiteFooter";
+import LandingChatbot from "@/components/LandingChatbot";
+import { useDocumentTitle } from "@/components/ui/useDocumentTitle";
+import "../landing-chat.css";
 
 function LogoMap() {
   return (
@@ -65,10 +67,7 @@ function LogoMap() {
 }
 export default function About() {
   const { en, changeLang } = useLanguage();
-
-  useEffect(() => {
-    document.title = `${en ? "About" : "Tentang"} | Exportara`;
-  }, [en]);
+  useDocumentTitle(`${en ? "About" : "Tentang"} | Exportara`);
   const parts = en
     ? [
         [
@@ -107,7 +106,7 @@ export default function About() {
           href="/"
           aria-label={en ? "Exportara home" : "Beranda Exportara"}
         >
-          <img src="/images/exportara-mark.svg" alt="" />
+          <img src="/images/exportara-mark.svg" width={298} height={239} alt="" />
           Exportara
         </a>
         <h1>{en ? "About Exportara" : "Tentang Exportara"}</h1>
@@ -125,6 +124,8 @@ export default function About() {
           </div>
           <img
             src="/images/landing/ceramics.webp"
+            width={760}
+            height={502}
             alt={
               en
                 ? "A potter packing a glazed vase in a wooden crate"
@@ -149,6 +150,7 @@ export default function About() {
         </section>
       </main>
       <SiteFooter en={en} />
+      <LandingChatbot en={en} />
     </div>
   );
 }

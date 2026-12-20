@@ -200,6 +200,7 @@ export default function SupplierCatalog({
         <div className="search">
           <Search aria-hidden="true" />
           <input
+            name="supplier-search"
             aria-label={en ? "Search suppliers" : "Cari pemasok"}
             placeholder={
               en
@@ -402,6 +403,7 @@ export default function SupplierCatalog({
               <div className="supplier-actions">
                 <label className="compare-check">
                   <input
+                    name={`compare-${account.id}`}
                     type="checkbox"
                     checked={checked}
                     disabled={!checked && picked.length >= 3}

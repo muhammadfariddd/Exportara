@@ -15,7 +15,7 @@
   --surface-warm: #f4f0e6;
   --surface-blue-soft: #edf3f7;
   --yellow-soft: #fff3de;
-  --faint: #8a9aa4;
+  --faint: #5b6f7d;
   --sage: #2f6b4f;
   --soft-sage: #e7f0e9;
   --rose: #a24b3a;
@@ -64,17 +64,17 @@
   --alert-bg: #fff2dc;
 
   /* Executive dashboard shell & bento canvas tokens */
-  --ws-canvas: #f1f0eb;
-  --ws-pill-bg: rgb(255 255 255 / 0.84);
+  --ws-canvas: #eae8e1;
+  --ws-pill-bg: rgb(255 255 255 / 0.88);
   --ws-pill-active: #16324f;
   --ws-pill-active-ink: #ffffff;
-  --ws-card-shadow: 0 1px 3px rgb(9 28 45 / 0.03), 0 8px 24px rgb(9 28 45 / 0.03);
+  --ws-card-border: #e1ded3;
+  --ws-card-shadow:
+    0 1px 2px rgb(9 28 45 / 0.035),
+    0 8px 22px rgb(9 28 45 / 0.045);
 }
 
-/* Dark theme. The inline script in the root layout toggles this class on
-   <html> before hydration, so native controls and every token flip together.
-   Note: `html.dark` is deliberately more specific than the legacy `.dark`
-   button style in site.css. */
+/* Dark theme for interactive app screens (/login, /dashboard, /buyer). */
 html.dark {
   color-scheme: dark;
   --navy: #e6eef5;
@@ -116,14 +116,48 @@ html.dark {
   --warning-ink: #ffc16b;
   --alert-bg: #2b2418;
 
-  --ws-canvas: #09131e;
-  --ws-pill-bg: rgb(16 31 46 / 0.88);
+  --ws-canvas: #08121d;
+  --ws-pill-bg: rgb(16 31 46 / 0.9);
   --ws-pill-active: #ffc16b;
   --ws-pill-active-ink: #091c2d;
-  --ws-card-shadow: 0 2px 8px rgb(0 0 0 / 0.25);
+  --ws-card-border: #22364a;
+  --ws-card-shadow:
+    0 2px 6px rgb(0 0 0 / 0.24),
+    0 12px 28px rgb(0 0 0 / 0.22);
 
   background: var(--paper);
   color: var(--navy);
+}
+
+/* Lock all public editorial pages (/, /tentang, /panduan, /galeri) to the warm
+   light palette even when the user enabled Dark Mode inside the workspace. */
+html.dark:has(.landing),
+html.dark:has(.aboutPage),
+html.dark:has(.activityPage) {
+  color-scheme: light;
+  --navy: #16324f;
+  --navy-deep: #091c2d;
+  --blue-light: #d7e6ee;
+  --yellow: #ffc16b;
+  --paper: #faf9f5;
+  --white: #ffffff;
+  --text-muted: #485e6b;
+  --border: #cbd6e0;
+  --border-warm: #e6e3d9;
+  --surface-warm: #f4f0e6;
+  --surface-blue-soft: #edf3f7;
+  --yellow-soft: #fff3de;
+  --faint: #5b6f7d;
+  --solid: #16324f;
+  --on-solid: #ffffff;
+  --tint-border: #d3e2ec;
+  --chat-in: #edf3f7;
+  --chat-out: #fff3de;
+  --chat-out-border: #f0dfbd;
+  --background: #faf9f5;
+  --foreground: #16324f;
+  background: #faf9f5;
+  color: #16324f;
 }
 
 /* Theme toggle placement: shared by the public nav, login card and workspace. */
@@ -134,18 +168,5 @@ html.dark {
 }
 .theme-toggle {
   flex: none;
-}
-.floating .theme-toggle-nav {
-  width: 40px;
-  height: 40px;
-  min-height: 40px;
-  margin: 0 2px;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-.floating .theme-toggle-nav:hover {
-  background: #879db024;
 }
 

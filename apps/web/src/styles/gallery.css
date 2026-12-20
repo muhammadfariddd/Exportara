@@ -106,7 +106,8 @@
 .activityPage .activityPair > div { scroll-margin-top: 30px; }
 .activityPage h1 {
   font: 500 clamp(52px, 6.2vw, 110px)/1.03 "Plus Jakarta Sans Variable", sans-serif;
-  letter-spacing: -.065em;
+  letter-spacing: -.038em;
+  word-spacing: .04em;
   margin: 0 0 .85em;
 }
 .galleryBack { margin-bottom: clamp(20px, 3vw, 56px); }

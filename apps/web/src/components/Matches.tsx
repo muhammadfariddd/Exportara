@@ -133,6 +133,7 @@ export default function Matches({
         <label className="search">
           <Search aria-hidden="true" />
           <input
+            name="buyer-search"
             type="search"
             value={query}
             onChange={(e) => setQuery(e.target.value)}
@@ -147,6 +148,7 @@ export default function Matches({
         <label className="sort">
           <SlidersHorizontal aria-hidden="true" />
           <select
+            name="buyer-sort"
             value={sort}
             onChange={(e) =>
               setSort(e.target.value as "score" | "name" | "volume")

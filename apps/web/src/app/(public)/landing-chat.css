@@ -4,8 +4,8 @@
    #091C2D, #D7E6EE, #FFC16B) regardless of html.dark workspace state.
    ========================================================================== */
 
-html:has(.landing),
-html.dark:has(.landing) {
+html:has(.landing, .aboutPage, .activityPage),
+html.dark:has(.landing, .aboutPage, .activityPage) {
   color-scheme: light;
   --navy: #16324f;
   --navy-deep: #091c2d;
@@ -30,11 +30,6 @@ html.dark:has(.landing) {
   --foreground: #16324f;
   background: #faf9f5;
   color: #16324f;
-}
-
-/* Keep the landing page floating pill faithful to V6 (locked theme) */
-html:has(.landing) .floating .theme-toggle-nav {
-  display: none;
 }
 
 /* Hide chatbot trigger while the 2.8s glass boot intro is playing */
@@ -655,14 +650,6 @@ html.dark:not(:has(.landing)) .landingChat--workspace .chatBubble.assistant.outO
   border-color: #273e54;
 }
 
-@media (max-width: 1180px) {
-  /* Above the centered floating dark bottom dock on tablet/mobile */
-  .landingChat--workspace {
-    right: 16px;
-    bottom: calc(86px + env(safe-area-inset-bottom, 0px));
-  }
-}
-
 @media (max-width: 900px) {
   /* Above the bottom-centered .floating navigation pill */
   .landingChat {
@@ -670,6 +657,7 @@ html.dark:not(:has(.landing)) .landingChat--workspace .chatBubble.assistant.outO
     bottom: calc(74px + env(safe-area-inset-bottom, 0px));
   }
 
+  /* Above the centered floating dark bottom dock on mobile */
   .landingChat--workspace {
     right: 16px;
     bottom: calc(86px + env(safe-area-inset-bottom, 0px));
@@ -713,6 +701,11 @@ html.dark:not(:has(.landing)) .landingChat--workspace .chatBubble.assistant.outO
   .landingChat.onDark .chatTriggerMark,
   html.dark:not(:has(.landing)) .landingChat--workspace .chatTriggerMark {
     background: #091c2d;
+  }
+
+  /* Avoid stacking a second floating chat bubble over an active mobile B2B chat thread */
+  body:has(.consult[data-open="true"]) .landingChat--workspace:not(:has(.chatPanel:not([hidden]))) {
+    display: none;
   }
 }
 

@@ -505,8 +505,16 @@ export default function LandingChatbot({
       if (target) {
         e.preventDefault();
         target.scrollIntoView({ behavior: "smooth" });
-        if (window.innerWidth <= 660) setOpen(false);
+        if (window.innerWidth <= 900) setOpen(false);
       }
+      return;
+    }
+    if (
+      workspaceRole &&
+      (href.startsWith("/dashboard") || href.startsWith("/buyer")) &&
+      window.innerWidth <= 900
+    ) {
+      setOpen(false);
     }
   }
 
@@ -622,7 +630,9 @@ export default function LandingChatbot({
                   }
                 >
                   {turn.suggestedAction.label}
-                  {turn.suggestedAction.href.startsWith("#") ? (
+                  {turn.suggestedAction.href.startsWith("#") ||
+                  turn.suggestedAction.href.startsWith("/dashboard") ||
+                  turn.suggestedAction.href.startsWith("/buyer") ? (
                     <ArrowRight aria-hidden="true" />
                   ) : (
                     <ArrowUpRight aria-hidden="true" />
@@ -717,6 +727,8 @@ export default function LandingChatbot({
           }}
         >
           <input
+            id="exportara-chat-input"
+            name="question"
             ref={inputRef}
             type="text"
             className="chatInput"

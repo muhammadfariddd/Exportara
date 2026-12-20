@@ -12,16 +12,21 @@ const pages = [
 export default function SiteFooter({
   en,
   tone = "light",
+  embedded = false,
 }: {
   en: boolean;
   tone?: "light" | "dark";
+  embedded?: boolean;
 }) {
+  const Tag = embedded ? "div" : "footer";
   return (
-    <footer className={tone === "dark" ? "pageFooter onDark" : "pageFooter"}>
-      <a className="footerHome" href="/" aria-label="Exportara">
-        <span className="footerMark" aria-hidden="true" />
-        Exportara
-      </a>
+    <Tag className={tone === "dark" ? "pageFooter onDark" : "pageFooter"}>
+      {!embedded && (
+        <a className="footerHome" href="/" aria-label="Exportara">
+          <span className="footerMark" aria-hidden="true" />
+          Exportara
+        </a>
+      )}
       <nav aria-label={en ? "Footer" : "Navigasi footer"}>
         {pages.map(({ href, id, en: label }) => (
           <a key={href} href={href}>
@@ -35,6 +40,6 @@ export default function SiteFooter({
           {en ? "Back to top" : "Kembali ke atas"} <ArrowUp aria-hidden="true" />
         </a>
       </div>
-    </footer>
+    </Tag>
   );
 }

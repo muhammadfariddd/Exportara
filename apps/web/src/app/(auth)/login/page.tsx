@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import Brand from "@/components/ui/Brand";
 import ThemeToggle from "@/components/ui/ThemeToggle";
+import { useDocumentTitle } from "@/components/ui/useDocumentTitle";
 import { demo, request, sectors, Role } from "@/model";
 import "./login.css";
 
@@ -34,6 +35,9 @@ export default function Login() {
   function pickLang(next: boolean) {
     setEn(next);
     setLanguageChosen(true);
+    try {
+      localStorage.setItem("lang", next ? "en" : "id");
+    } catch {}
   }
 
   function restart() {
@@ -46,6 +50,11 @@ export default function Login() {
   async function startDemo(side: Role) {
     setBusy(true);
     setError("");
+    if (languageChosen) {
+      try {
+        localStorage.setItem(`exportara-ws-lang-${side}`, en ? "en" : "id");
+      } catch {}
+    }
     try {
       await demo(side, sector);
     } finally {
@@ -69,22 +78,28 @@ export default function Login() {
       r = query.get("role");
     if (r === "buyer" || r === "umkm") setRole(r);
     const lang = query.get("lang");
-    setLanguageChosen(lang === "en" || lang === "id");
-    setEn(lang === "en" || (lang !== "id" && r === "buyer"));
+    let savedLang: string | null = null;
+    try {
+      savedLang = localStorage.getItem("lang");
+    } catch {}
+    const resolvedLang =
+      lang === "en" || lang === "id"
+        ? lang
+        : savedLang === "en" || savedLang === "id"
+          ? savedLang
+          : null;
+    setLanguageChosen(resolvedLang !== null);
+    setEn(resolvedLang === "en" || (resolvedLang !== "id" && r === "buyer"));
     setSector(sectors.find((s) => s.id === query.get("sector"))?.id);
   }, []);
 
+  useDocumentTitle(
+    `${register ? (en ? "Sign up" : "Daftar") : en ? "Sign in" : "Masuk"} | Exportara`,
+  );
+
   useEffect(() => {
     document.documentElement.lang = en ? "en" : "id";
-    const pageTitle = register
-      ? en
-        ? "Sign up"
-        : "Daftar"
-      : en
-        ? "Sign in"
-        : "Masuk";
-    document.title = `${pageTitle} | Exportara`;
-  }, [en, register]);
+  }, [en]);
 
   const quickAccess = (
     <section className="authQuick" aria-labelledby="quick-login-title">
@@ -94,10 +109,6 @@ export default function Login() {
           type="button"
           className="authQuickBtn"
           disabled={busy}
-          aria-label={t(
-            "Lanjut sebagai UMKM",
-            "Continue as UMKM / Supplier",
-          )}
           onClick={() => startDemo("umkm")}
         >
           {t("Lanjut sebagai UMKM", "Continue as UMKM")}
@@ -106,10 +117,6 @@ export default function Login() {
           type="button"
           className="authQuickBtn"
           disabled={busy}
-          aria-label={t(
-            "Lanjut sebagai Pembeli",
-            "Continue as Buyer / Importer",
-          )}
           onClick={() => startDemo("buyer")}
         >
           {t("Lanjut sebagai Pembeli", "Continue as Buyer")}
@@ -133,7 +140,7 @@ export default function Login() {
               <button
                 type="button"
                 aria-pressed={!en}
-                aria-label="Indonesia"
+                aria-label="ID · Bahasa Indonesia"
                 onClick={() => pickLang(false)}
               >
                 ID
@@ -141,13 +148,13 @@ export default function Login() {
               <button
                 type="button"
                 aria-pressed={en}
-                aria-label="English"
+                aria-label="EN · English"
                 onClick={() => pickLang(true)}
               >
                 EN
               </button>
             </div>
-            <ThemeToggle />
+            <ThemeToggle en={en} />
           </div>
         </div>
 
@@ -239,6 +246,14 @@ export default function Login() {
                     action: register ? "register" : "login",
                     role,
                   });
+                  if (languageChosen) {
+                    try {
+                      localStorage.setItem(
+                        `exportara-ws-lang-${role}`,
+                        en ? "en" : "id",
+                      );
+                    } catch {}
+                  }
                   location.assign(path(role));
                 } catch (e) {
                   setError((e as Error).message);

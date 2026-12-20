@@ -47,15 +47,19 @@ const sectorByCode: Record<string, string> = {
 type MarketRow = (typeof exportsData)[number];
 type SortKey = "value" | "top" | "name" | "code";
 
-const usdFull = new Intl.NumberFormat("id-ID", {
-  style: "currency",
-  currency: "USD",
-  maximumFractionDigits: 0,
-});
-const usdCompact = new Intl.NumberFormat("id-ID", {
-  notation: "compact",
-  maximumFractionDigits: 1,
-});
+function makeUsdFormatters(locale: string) {
+  return {
+    usdFull: new Intl.NumberFormat(locale, {
+      style: "currency",
+      currency: "USD",
+      maximumFractionDigits: 0,
+    }),
+    usdCompact: new Intl.NumberFormat(locale, {
+      notation: "compact",
+      maximumFractionDigits: 1,
+    }),
+  };
+}
 
 function marketStats(row: MarketRow) {
   const total = row.partners.reduce((s, p) => s + p.usd, 0);
@@ -76,6 +80,10 @@ export default function Markets({
 }) {
   const labels = en ? labelsEn : labelsId;
   const locale = en ? "en-US" : "id-ID";
+  const { usdFull, usdCompact } = useMemo(
+    () => makeUsdFormatters(locale),
+    [locale],
+  );
   const profileHs = state.me.profile?.hs ?? "";
   const maxTotal = useMemo(
     () => Math.max(...exportsData.map((r) => marketStats(r).total)),
@@ -191,8 +199,8 @@ export default function Markets({
         </h2>
         <p>
           {en
-            ? `Export values to the top five destinations per HS code from UN Comtrade (cached dataset, verified ${exportsData[0].checked}). Value index compares each total against the largest product in this dataset (0–100) — not a demand forecast.`
-            : `Nilai ekspor ke lima tujuan teratas per kode HS dari UN Comtrade (data tersimpan, diperiksa ${exportsData[0].checked}). Indeks nilai membandingkan total lima tujuan dengan produk terbesar di dataset ini (0–100) — bukan prediksi permintaan.`}
+            ? `Export values to the top five destinations per HS code from UN Comtrade (cached dataset, verified ${exportsData[0].checked}). Value index compares each total against the largest product in this dataset (0-100), not a demand forecast.`
+            : `Nilai ekspor ke lima tujuan teratas per kode HS dari UN Comtrade (data tersimpan, diperiksa ${exportsData[0].checked}). Indeks nilai membandingkan total lima tujuan dengan produk terbesar di dataset ini (0-100), bukan prediksi permintaan.`}
         </p>
         {profileHs && !exportsData.some((r) => r.code === profileHs) && (
           <p role="note">

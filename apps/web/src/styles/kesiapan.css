@@ -3,6 +3,21 @@
   display: grid;
   gap: 18px;
 }
+.draft-sector-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px 18px;
+  background: var(--yellow-soft) !important;
+  border-color: var(--yellow-border) !important;
+}
+.draft-sector-notice p {
+  margin: 0 !important;
+  flex: 1 1 280px;
+  color: var(--navy) !important;
+  font-size: 13px !important;
+}
 .form-head {
   display: flex;
   align-items: center;
@@ -189,12 +204,15 @@
   padding: 10px 0;
   border-top: 1px dashed var(--border-warm);
 }
+.check-group h3,
 .check-group h4 {
   display: flex;
   align-items: center;
   gap: 8px;
   margin-bottom: 4px;
+  font-size: 14px;
 }
+.check-group h3 small,
 .check-group h4 small {
   margin-left: auto;
   font-size: 11px;
@@ -287,12 +305,9 @@
   margin-left: auto;
 }
 .form-actions {
-  position: sticky;
-  bottom: 0;
   display: flex;
   justify-content: flex-end;
-  padding: 12px 0;
-  background: linear-gradient(transparent, var(--paper) 35%);
+  padding: 4px 0 0;
 }
 .brief-form {
   display: grid;

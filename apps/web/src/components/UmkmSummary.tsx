@@ -6,20 +6,21 @@ import {
   Droplet,
   Fish,
   Package,
+  Palette,
   Shirt,
-  Sparkles,
   Utensils,
 } from "lucide-react";
 import { matcher, readiness, weights } from "@exportara/matching";
-import { State, english, questions, sectors } from "@/model";
+import { State, english, questionText, questions, sectors } from "@/model";
 import Ring from "./ui/Ring";
+import { ProportionBar, ScoreCurve, StepMeter } from "./ui/KpiVisuals";
 
 const sectorIcon = {
   food: Utensils,
   agriculture: Coffee,
   furniture: Armchair,
   textiles: Shirt,
-  crafts: Sparkles,
+  crafts: Palette,
   "personal-care": Droplet,
   seafood: Fish,
   other: Package,
@@ -54,39 +55,6 @@ function reason(q: string, en: boolean): string {
   return en
     ? "Adds readiness points and increases buyer confidence."
     : "Menambah poin kesiapan dan kepercayaan pembeli.";
-}
-
-function Sparkline({
-  points,
-  light = false,
-}: {
-  points: number[];
-  light?: boolean;
-}) {
-  const max = Math.max(...points, 1);
-  const min = Math.min(...points, 0);
-  const span = Math.max(max - min, 1);
-  const coords = points.map((v, i) => {
-    const x = (i / Math.max(points.length - 1, 1)) * 180;
-    const y = 30 - ((v - min) / span) * 22;
-    return `${x.toFixed(1)},${y.toFixed(1)}`;
-  });
-  return (
-    <svg
-      className={"kpi-spark" + (light ? " kpi-spark-light" : "")}
-      viewBox="0 0 180 34"
-      preserveAspectRatio="none"
-      aria-hidden="true"
-    >
-      <polyline
-        fill="none"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        points={coords.join(" ")}
-      />
-    </svg>
-  );
 }
 
 export default function UmkmSummary({
@@ -232,10 +200,7 @@ export default function UmkmSummary({
                   : "Perlu dilengkapi"}
             </small>
           </div>
-          <Sparkline
-            light
-            points={[32, 46, 54, 68, 74, Math.max(ready.total, 40)]}
-          />
+          <StepMeter done={doneChecks} total={totalChecks} />
         </article>
 
         <article className="kpi-card">
@@ -245,14 +210,14 @@ export default function UmkmSummary({
           <strong className="kpi-value">{allMatches.length}</strong>
           <div className="kpi-meta">
             <span className="kpi-pill">Top {topScore}/100</span>
-            <small>{en ? "matching score" : "skor pencocokan"}</small>
+            <small>{en ? "ranked match curve" : "distribusi skor cocok"}</small>
           </div>
-          <Sparkline
-            points={
-              allMatches.length >= 3
-                ? allMatches.slice(0, 6).reverse().map((m) => m.total)
-                : [24, 42, 48, 63, 72]
-            }
+          <ScoreCurve
+            id="umkm-matches"
+            values={allMatches
+              .slice(0, 8)
+              .map((m) => m.total)
+              .reverse()}
           />
         </article>
 
@@ -267,8 +232,15 @@ export default function UmkmSummary({
             </span>
             <small>{en ? "in progress" : "dalam proses"}</small>
           </div>
-          <Sparkline
-            points={[10, 14, 14, 24, 28, 18 + state.offers.length * 10]}
+          <ProportionBar
+            total={state.offers.length}
+            parts={[
+              { value: waiting.length, tone: "navy" },
+              {
+                value: Math.max(state.offers.length - waiting.length, 0),
+                tone: "muted",
+              },
+            ]}
           />
         </article>
 
@@ -283,8 +255,12 @@ export default function UmkmSummary({
             </span>
             <small>{en ? "steps left" : "langkah tersisa"}</small>
           </div>
-          <Sparkline
-            points={[6, 5, 4, 3, Math.max(ready.missing.length, 1)]}
+          <ProportionBar
+            total={totalChecks}
+            parts={[
+              { value: ready.missing.length, tone: "amber" },
+              { value: doneChecks, tone: "sage" },
+            ]}
           />
         </article>
       </section>
@@ -338,7 +314,7 @@ export default function UmkmSummary({
                   {i + 1}
                 </span>
                 <div>
-                  <strong>{q}</strong>
+                  <strong>{questionText(q, en)}</strong>
                   <small>{reason(q, en)}</small>
                 </div>
               </li>
@@ -530,7 +506,7 @@ export default function UmkmSummary({
               <ul>
                 {ready.missing.slice(0, 2).map((q) => (
                   <li key={q}>
-                    <span>{q}</span>
+                    <span>{questionText(q, en)}</span>
                     <a href={href(1)}>{en ? "Complete" : "Lengkapi"}</a>
                   </li>
                 ))}
