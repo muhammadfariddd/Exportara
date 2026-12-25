@@ -31,19 +31,16 @@ export default function LandingGlass() {
   const lens = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    // Plays on every visit to the landing page unless reduced motion is enabled.
     const reduce = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-reduced-transparency: reduce)");
     if (reduce.matches || location.hash || scrollY > 0) return;
-    try {
-      if (sessionStorage.getItem("exportara-intro-seen") === "1") return;
-      sessionStorage.setItem("exportara-intro-seen", "1");
-    } catch {}
     setIntro(true);
   }, []);
 
   useEffect(() => {
     if (!intro) return;
     const stop = () => setIntro(false);
-    const timer = setTimeout(stop, 1380);
+    const timer = setTimeout(stop, 2020);
     window.addEventListener("keydown", stop);
     window.addEventListener("pointerdown", stop);
     window.addEventListener("wheel", stop, { passive: true });

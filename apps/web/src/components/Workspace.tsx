@@ -46,6 +46,12 @@ import { useDocumentTitle } from "./ui/useDocumentTitle";
 import Profile from "./Profile";
 import UmkmSummary from "./UmkmSummary";
 import BuyerSummary from "./BuyerSummary";
+import "@/styles/workspace.css";
+import "@/styles/kesiapan.css";
+import "@/styles/catalog.css";
+import "@/styles/chat.css";
+import "@/styles/redesign.css";
+import "@/styles/markets.css";
 
 const Matches = dynamic(() => import("./Matches"));
 const Documents = dynamic(() => import("./Documents"));

@@ -6,7 +6,7 @@
   place-items: center;
   background: #e5e7e8;
   pointer-events: none;
-  animation: openingExit 300ms 1.05s ease-out both;
+  animation: openingExit 360ms 1.6s ease-in both;
 }
 .openingTile {
   position: relative;
@@ -26,32 +26,32 @@
   background: linear-gradient(138deg, #fff9, #f4f9fc40 32%, #aeb8c233 70%, #fff7);
   box-shadow: inset 2px 3px 4px #fff, inset -3px -3px 7px #77889973,
     inset 6px 7px 16px #fff9, 0 10px 24px #263e501c;
-  animation: openingPlate 1.15s both;
+  animation: openingPlate 1.65s both;
 }
 .openingTile::after {
   background: linear-gradient(117deg, transparent 35%, #fff9 48%, transparent 57%);
   background-size: 300% 100%;
-  animation: openingSheen 0.95s both;
+  animation: openingSheen 1.25s both;
 }
 .openingTile i {
   border: 1px solid #fff;
-  animation: openingRipple 0.65s 0.18s both;
+  animation: openingRipple 0.85s 0.25s both;
 }
 .openingTile img {
   width: 54%;
-  animation: openingFocus 1.18s var(--ease) both;
+  animation: openingFocus 1.7s var(--ease) both;
 }
 @keyframes openingPlate {
   0% { transform: scale(.2); opacity: 0; border-radius: 50%; }
-  28% { transform: scale(1.04); opacity: 1; border-radius: 40%; }
-  58% { transform: scale(1); border-radius: 25%; opacity: 1; }
-  100% { transform: scale(1.1); opacity: 0; }
+  25% { transform: scale(1.04); opacity: 1; border-radius: 40%; }
+  54% { transform: scale(1); border-radius: 25%; opacity: 1; }
+  100% { transform: scale(1.12); opacity: 0; }
 }
 @keyframes openingFocus {
-  0% { opacity: 0; filter: blur(8px); transform: scale(1.7); }
-  26% { opacity: .85; filter: blur(3px) drop-shadow(3px 1px 1px #7c9bb2); }
-  60% { opacity: 1; transform: scale(1); filter: blur(0); }
-  100% { transform: scale(.76); }
+  0% { opacity: 0; filter: blur(14px); transform: scale(1.9); }
+  22% { opacity: .8; filter: blur(4px) drop-shadow(3px 1px 1px #7c9bb2); }
+  57% { opacity: 1; transform: scale(1); filter: blur(0); }
+  100% { transform: scale(.73); }
 }
 @keyframes openingSheen {
   0%, 30% { background-position: 100% 0; opacity: 0; }

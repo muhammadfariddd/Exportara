@@ -2,12 +2,6 @@ import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
 import "@/styles/tokens.css";
 import "@/styles/site.css";
-import "@/styles/workspace.css";
-import "@/styles/kesiapan.css";
-import "@/styles/catalog.css";
-import "@/styles/chat.css";
-import "@/styles/redesign.css";
-import "@/styles/markets.css";
 export const metadata: Metadata = {
   title: {
     default: "Exportara",
