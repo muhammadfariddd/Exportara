@@ -240,10 +240,10 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
-  padding: 0 11px;
+  min-height: 36px;
+  padding: 0 13px;
   border-radius: 999px;
-  border: 1px solid var(--border-warm);
+  border: 1px solid var(--ws-card-border);
   background: var(--white);
   color: var(--navy);
   font-size: 12px;
@@ -256,7 +256,7 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
     transform 0.18s ease;
 }
 
-.ws-switch-pill:hover {
+.ws-switch-pill:hover:not(:disabled) {
   background: var(--surface-blue-soft);
   border-color: var(--border);
   transform: translateY(-1px);
@@ -625,19 +625,58 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
 .ws-head-badges {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 8px;
   padding-top: 4px;
+}
+
+.ws-demo-sector {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+
+.ws-demo-sector select {
+  width: auto;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--ws-card-border);
+  background: var(--white);
+  box-shadow: var(--ws-card-shadow);
+  color: var(--navy);
+  font-size: 12px;
+  font-weight: 600;
+  transition:
+    border-color 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.ws-demo-sector select:hover:not(:disabled) {
+  background: var(--surface-blue-soft);
+  border-color: var(--border);
+}
+
+.ws-spin {
+  animation: wsSpinAnim 0.8s linear infinite;
+}
+
+@keyframes wsSpinAnim {
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .ws-role-pill {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  min-height: 32px;
+  min-height: 36px;
   padding: 0 13px;
   border-radius: 999px;
   background: var(--white);
-  border: 1px solid var(--border-warm);
+  border: 1px solid var(--ws-card-border);
   box-shadow: var(--ws-card-shadow);
   color: var(--navy);
   font-size: 12.5px;
@@ -690,6 +729,127 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
   }
 }
 
+/* ---------- Unified Form Controls & Focus System (No Double Outlines) ---------- */
+.workspace :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+  border-radius: 12px;
+  border: 1px solid var(--ws-card-border);
+  background: var(--white);
+  color: var(--navy);
+  font-size: 14px;
+  line-height: 1.45;
+  padding: 10px 13px;
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease,
+    background-color 0.18s ease;
+}
+
+.workspace select {
+  padding-right: 32px;
+}
+
+@media (max-width: 640px) {
+  /* Prevent iOS Safari auto-zoom on input focus */
+  .workspace :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select) {
+    font-size: 16px;
+  }
+}
+
+.workspace :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):hover:not(:disabled):not(:focus) {
+  border-color: var(--border);
+}
+
+.workspace :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus,
+.workspace :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus-visible {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 14%, transparent);
+}
+
+html.dark .workspace :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus,
+html.dark .workspace :is(input:not([type="checkbox"]):not([type="radio"]), textarea, select):focus-visible {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgb(255 193 107 / 0.18);
+}
+
+/* Composite icon + input/select wrappers: highlight outer wrapper once, never inner input */
+.workspace :is(.search, .sort, .market-search-input, .consult-search) {
+  border-radius: 12px;
+  border: 1px solid var(--ws-card-border);
+  background: var(--white);
+  transition:
+    border-color 0.18s ease,
+    box-shadow 0.18s ease;
+}
+
+.workspace :is(.search, .sort, .market-search-input, .consult-search):hover:not(:focus-within) {
+  border-color: var(--border);
+}
+
+.workspace :is(.search, .sort, .market-search-input, .consult-search):focus-within {
+  outline: none;
+  border-color: var(--navy);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--navy) 14%, transparent);
+}
+
+html.dark .workspace :is(.search, .sort, .market-search-input, .consult-search):focus-within {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgb(255 193 107 / 0.18);
+}
+
+.workspace :is(.search, .sort, .market-search-input, .consult-search) :is(input, select),
+.workspace :is(.search, .sort, .market-search-input, .consult-search) :is(input, select):focus,
+.workspace :is(.search, .sort, .market-search-input, .consult-search) :is(input, select):focus-visible {
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  background: transparent !important;
+}
+
+/* Clean checkbox focus ring without stretching padding */
+.workspace input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+
+html.dark .workspace input[type="checkbox"]:focus-visible {
+  outline-color: var(--yellow);
+}
+
+/* Prevent focus-ring clipping inside pill containers */
+.ws-topnav a:focus-visible,
+.ws-lang-switch button:focus-visible,
+.seg-pill:focus-visible,
+.ws-dock-btn:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+}
+
+html.dark .ws-topnav a:focus-visible,
+html.dark .ws-lang-switch button:focus-visible,
+html.dark .seg-pill:focus-visible,
+.ws-dock-btn:focus-visible {
+  outline-color: var(--yellow);
+}
+
+/* Clean rounded alert banner (replaces legacy 4px left stripe) */
+.workspace [role="alert"],
+.loginbox [role="alert"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  margin: 0 0 14px;
+  border-radius: 14px;
+  border: 1px solid var(--yellow-border);
+  background: var(--alert-bg);
+  color: var(--navy);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
 /* ---------- Shared Bento Cards & Primitives ---------- */
 .workspace .panel,
 .workspace .surface {
@@ -698,9 +858,10 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
   border: 1px solid var(--ws-card-border);
   border-radius: 22px;
   box-shadow: var(--ws-card-shadow);
+  overflow-wrap: break-word;
 }
 
-.workspace .panel h2 {
+.workspace :is(.panel, .surface) h2 {
   margin: 0 0 6px;
   font-size: 20px;
   line-height: 1.28;
@@ -708,7 +869,7 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
   font-weight: 700;
 }
 
-.workspace .panel h3 {
+.workspace :is(.panel, .surface) h3 {
   margin: 0;
   font-size: 16.5px;
   line-height: 1.35;
@@ -716,13 +877,13 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
   font-weight: 700;
 }
 
-.workspace .panel h4 {
+.workspace :is(.panel, .surface) h4 {
   margin: 0;
   font-size: 13px;
   font-weight: 700;
 }
 
-.workspace .panel p {
+.workspace :is(.panel, .surface) p {
   margin: 6px 0 0;
   font-size: 13.5px;
   line-height: 1.58;
@@ -739,9 +900,10 @@ html.dark .ws-topnav a[aria-current="page"] .ws-nav-count {
 }
 
 .workspace .btn {
+  justify-content: center;
   min-height: 42px;
   padding: 0 16px;
-  gap: 10px;
+  gap: 8px;
   border-radius: 12px;
   font-size: 13.5px;
   font-weight: 650;
@@ -809,7 +971,9 @@ html.dark .workspace .btn:not(.dark):not(.ghost) {
   font-weight: 700;
 }
 
-.text-link {
+.text-link,
+.bento-banner-link,
+.attention-link {
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -821,11 +985,45 @@ html.dark .workspace .btn:not(.dark):not(.ghost) {
   font-size: 13px;
   font-weight: 600;
   text-decoration: none;
+  transition: color 0.18s ease;
 }
 
-.text-link:hover {
+.bento-banner-link {
+  color: var(--text-muted);
+}
+
+.bento-banner-link:hover {
+  color: var(--navy);
+}
+
+.text-link svg,
+.bento-banner-link svg,
+.attention-link svg {
+  width: 14px;
+  height: 14px;
+  flex: none;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.text-link > span,
+.bento-banner-link > span,
+.attention-link > span {
   text-decoration: underline;
-  text-underline-offset: 3px;
+  text-decoration-color: transparent;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1.5px;
+  transition: text-decoration-color 0.18s ease;
+}
+
+:is(.text-link, .bento-banner-link, .attention-link):hover > span,
+:is(.text-link, .bento-banner-link, .attention-link):focus-visible > span {
+  text-decoration-color: currentColor;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(.text-link, .bento-banner-link, .attention-link):hover svg {
+    transform: translateX(2.5px);
+  }
 }
 
 .chip-row {
@@ -912,18 +1110,6 @@ html.dark .workspace .btn:not(.dark):not(.ghost) {
   margin: 0;
   font-size: 17px;
   font-weight: 700;
-}
-
-.bento-banner-link {
-  font-size: 13px;
-  font-weight: 600;
-  color: var(--text-muted);
-  text-decoration: none;
-  transition: color 0.18s ease;
-}
-
-.bento-banner-link:hover {
-  color: var(--navy);
 }
 
 .bento-metrics {
@@ -1705,18 +1891,64 @@ html.dark .kpi-card.kpi-dark {
   font-size: 11.5px !important;
 }
 
-.score-explainer summary {
+.score-explainer summary,
+.offer-docs summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 40px;
   font-size: 13.5px;
   font-weight: 650;
   padding: 2px 0;
+  color: var(--navy);
+  list-style: none;
+}
+
+.score-explainer summary::-webkit-details-marker,
+.offer-docs summary::-webkit-details-marker {
+  display: none;
+}
+
+.score-explainer summary::after,
+.offer-docs summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: rotate(45deg);
+  margin-right: 4px;
+  opacity: 0.72;
+  transition: transform 0.2s ease;
+}
+
+.score-explainer[open] summary::after,
+.offer-docs[open] summary::after {
+  transform: rotate(-135deg);
 }
 
 .offerbox {
   width: min(560px, 94vw);
+  padding: clamp(20px, 2.6vw, 28px);
   border-radius: 22px;
-  border: 1px solid var(--border-warm);
+  border: 1px solid var(--ws-card-border);
   background: var(--white);
   box-shadow: 0 24px 60px rgb(9 28 45 / 0.28);
+  overflow-wrap: break-word;
+}
+
+.offerbox h2 {
+  margin: 2px 0 0;
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.offerbox p {
+  font-size: 13px;
+  line-height: 1.55;
 }
 
 .offerbox::backdrop {
@@ -1849,15 +2081,16 @@ html.dark .kpi-card.kpi-dark {
   gap: 12px;
 }
 
-.offer-docs {
-  width: 100%;
+.offer-foot:has(.offer-docs[open]) {
+  align-items: flex-start;
 }
 
-.offer-docs summary {
-  font-size: 13px;
-  font-weight: 650;
-  padding: 6px 0;
-  color: var(--navy);
+.offer-docs {
+  flex: 1 1 260px;
+}
+
+.offer-docs[open] {
+  flex-basis: 100%;
 }
 
 .offer-docs-body {
@@ -1953,8 +2186,59 @@ html.dark .kpi-card.kpi-dark {
 .doc-sheet {
   margin: 0;
   border-radius: 22px;
-  border: 1px solid var(--border-warm);
+  border: 1px solid var(--ws-card-border);
   box-shadow: var(--ws-card-shadow);
+  overflow-wrap: break-word;
+}
+
+.doc-sheet h2 {
+  margin: 4px 0 0;
+  font-size: clamp(20px, 2.2vw, 25px);
+  font-weight: 700;
+  letter-spacing: -0.025em;
+}
+
+.doc-sheet h3 {
+  margin: 14px 0 6px;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.doc-sheet p {
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+
+.doc-sheet dl {
+  margin: 16px 0 0;
+}
+
+.doc-sheet dl > div {
+  grid-template-columns: minmax(150px, 34%) minmax(0, 1fr);
+  gap: 8px 16px;
+  border-top: 1px solid var(--border-warm);
+  padding: 11px 0;
+}
+
+.doc-sheet dt {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+
+.doc-sheet dd {
+  margin: 0;
+  padding-left: 0;
+  font-size: 13.5px;
+  font-weight: 650;
+  color: var(--navy);
+}
+
+@media (max-width: 520px) {
+  .doc-sheet dl > div {
+    grid-template-columns: 1fr;
+    gap: 3px;
+  }
 }
 
 .doc-sheet-head {
@@ -2178,16 +2462,22 @@ html.dark .kpi-card.kpi-dark {
     min-height: 44px;
   }
 
-  .ws-switch-pill {
-    display: none;
-  }
-
   .ws-title-row {
-    align-items: center;
+    align-items: flex-start;
   }
 
   .ws-head-badges {
-    padding-top: 0;
+    padding-top: 2px;
+    width: 100%;
+  }
+
+  .ws-demo-sector select,
+  .ws-switch-pill {
+    min-height: 44px;
+  }
+
+  .ws-role-pill {
+    min-height: 44px;
   }
 
   .workspace-main {
@@ -2314,7 +2604,8 @@ html.dark .kpi-card.kpi-dark {
   .score-ring-arc {
     transition: none !important;
   }
-  .skeleton span {
+  .skeleton span,
+  .ws-spin {
     animation: none !important;
   }
 }

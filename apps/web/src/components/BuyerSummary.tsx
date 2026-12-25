@@ -106,8 +106,8 @@ export default function BuyerSummary({
             </h2>
           </div>
           <a className="bento-banner-link" href={href(1)}>
-            {en ? "Edit brief" : "Ubah brief"}{" "}
-            <span aria-hidden="true">→</span>
+            <span>{en ? "Edit brief" : "Ubah brief"}</span>
+            <ArrowRight aria-hidden="true" />
           </a>
         </div>
         <div className="bento-metrics">
@@ -243,8 +243,8 @@ export default function BuyerSummary({
             {en ? "Top matched suppliers" : "Pemasok paling cocok"}
           </h3>
           <a className="text-link" href={href(2)}>
-            {en ? "View catalog" : "Lihat katalog"}{" "}
-            <span aria-hidden="true">→</span>
+            <span>{en ? "View catalog" : "Lihat katalog"}</span>
+            <ArrowRight aria-hidden="true" />
           </a>
         </div>
         {!topSuppliers.length ? (
@@ -277,12 +277,13 @@ export default function BuyerSummary({
                   </div>
                   <Ring
                     value={Math.round(total)}
-                    size={42}
+                    size={44}
                     stroke={4}
+                    suffix=""
                     ariaLabel={
                       en
-                        ? `Match score ${Math.round(total)}`
-                        : `Skor kecocokan ${Math.round(total)}`
+                        ? `Match score ${Math.round(total)} of 100`
+                        : `Skor kecocokan ${Math.round(total)} dari 100`
                     }
                   />
                 </div>
@@ -298,13 +299,21 @@ export default function BuyerSummary({
                 </div>
                 <div className="between">
                   <span className="chip">
-                    {account.source
-                      ? en
-                        ? "Reference"
-                        : "Referensi"
-                      : en
-                        ? "Verified"
-                        : "Terverifikasi"}{" "}
+                    {!account.source
+                      ? state.demo
+                        ? en
+                          ? "Demo account"
+                          : "Akun demo"
+                        : en
+                          ? "Verified"
+                          : "Terverifikasi"
+                      : account.source === "simulasi"
+                        ? en
+                          ? "Simulation"
+                          : "Simulasi"
+                        : en
+                          ? "Reference"
+                          : "Referensi"}{" "}
                     · HS {account.profile!.hs}
                   </span>
                   <button
@@ -313,8 +322,8 @@ export default function BuyerSummary({
                     disabled={busy}
                     onClick={() => consult(account.id)}
                   >
-                    {en ? "Consult" : "Konsultasi"}{" "}
-                    <span aria-hidden="true">→</span>
+                    <span>{en ? "Consult" : "Konsultasi"}</span>
+                    <ArrowRight aria-hidden="true" />
                   </button>
                 </div>
               </li>
@@ -408,8 +417,10 @@ export default function BuyerSummary({
               {en ? "Recent incoming proposals" : "Penawaran masuk terbaru"}
             </h3>
             <a className="text-link" href={href(3)}>
-              {en ? "Manage all" : "Kelola semua"} ({state.offers.length}){" "}
-              <span aria-hidden="true">→</span>
+              <span>
+                {en ? "Manage all" : "Kelola semua"} ({state.offers.length})
+              </span>
+              <ArrowRight aria-hidden="true" />
             </a>
           </div>
           <div className="mini-offers-grid">

@@ -65,7 +65,16 @@ export default function SupplierCatalog({
     .map((account) => ({ account, ...compare(account.profile!, p) }));
 
   const chips = [
-    { id: "verified", label: en ? "Verified" : "Terverifikasi" },
+    {
+      id: "verified",
+      label: state.demo
+        ? en
+          ? "Interactive demo account"
+          : "Akun demo interaktif"
+        : en
+          ? "Verified accounts"
+          : "Akun terverifikasi",
+    },
     { id: "sector", label: en ? "Same sector" : "Sektor sama" },
     { id: "price", label: `FOB ≤ $${p.maxPrice}` },
     { id: "certs", label: en ? "Has certificates" : "Punya sertifikat" },
@@ -156,7 +165,13 @@ export default function SupplierCatalog({
     if (!account.source)
       return (
         <span className="source-badge verified">
-          {en ? "VERIFIED" : "TERVERIFIKASI"}
+          {state.demo
+            ? en
+              ? "DEMO ACCOUNT"
+              : "AKUN DEMO"
+            : en
+              ? "VERIFIED"
+              : "TERVERIFIKASI"}
         </span>
       );
     if (account.source === "simulasi")
@@ -171,6 +186,9 @@ export default function SupplierCatalog({
       </span>
     );
   }
+
+  const simulated =
+    !state.demo && rows.some((r) => r.account.source === "simulasi");
 
   return (
     <div className="catalog">
@@ -192,9 +210,18 @@ export default function SupplierCatalog({
           </span>
         </div>
         <a href="/buyer/brief" className="text-link">
-          {en ? "Edit brief" : "Ubah brief"} <span aria-hidden="true">→</span>
+          <span>{en ? "Edit brief" : "Ubah brief"}</span>
+          <ArrowRight aria-hidden="true" />
         </a>
       </div>
+
+      {simulated && (
+        <div className="panel status-banner" role="note">
+          {en
+            ? "Showing registered suppliers alongside clearly labelled simulation reference profiles for comparison."
+            : "Menampilkan pemasok terdaftar bersama profil referensi simulasi berlabel jelas untuk perbandingan."}
+        </div>
+      )}
 
       <div className="catalog-toolbar">
         <div className="search">
@@ -335,9 +362,9 @@ export default function SupplierCatalog({
                   </p>
                 </div>
                 <Ring
-                  value={total}
-                  size={64}
-                  stroke={6}
+                  value={Math.round(total)}
+                  size={60}
+                  stroke={5.5}
                   suffix=""
                   caption={en ? "score" : "skor"}
                   ariaLabel={

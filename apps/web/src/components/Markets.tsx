@@ -187,7 +187,7 @@ export default function Markets({
   }
 
   return (
-    <>
+    <div className="markets-stack">
       <section className="surface markets-panel" aria-labelledby="markets-title">
         <p className="eyebrow">
           {en
@@ -446,8 +446,10 @@ export default function Markets({
                     </a>
                   )}
                   <a className="text-link" href="/dashboard/pembeli">
-                    {en ? "View related buyers" : "Lihat pembeli terkait"}{" "}
-                    <span aria-hidden="true">→</span>
+                    <span>
+                      {en ? "View related buyers" : "Lihat pembeli terkait"}
+                    </span>
+                    <ArrowRight aria-hidden="true" />
                   </a>
                 </div>
 
@@ -539,24 +541,28 @@ export default function Markets({
               : "Belum ada permintaan di sektor ini."}
           </p>
         )}
-        {[...members]
-          .sort((a, b) => a.profile!.country.localeCompare(b.profile!.country))
-          .map((m) => (
-            <div className="comparison" key={m.id}>
-              <h3>
-                {m.profile!.country} · {m.name}
-              </h3>
-              <p>
-                {m.profile!.product} · {en ? "min" : "minimal"} {m.profile!.volume}{" "}
-                {m.profile!.unit} · USD {m.profile!.price}–{m.profile!.maxPrice}
-                /{m.profile!.unit}
-              </p>
-              <small>
-                {en ? "Updated" : "Diperbarui"} {m.updated.slice(0, 10)}
-              </small>
-            </div>
-          ))}
+        <div className="demand-list">
+          {[...members]
+            .sort((a, b) => a.profile!.country.localeCompare(b.profile!.country))
+            .map((m) => (
+              <div className="demand-item" key={m.id}>
+                <div className="demand-item-head">
+                  <h3>
+                    {m.profile!.country} · {m.name}
+                  </h3>
+                  <small>
+                    {en ? "Updated" : "Diperbarui"} {m.updated.slice(0, 10)}
+                  </small>
+                </div>
+                <p>
+                  {m.profile!.product} · {en ? "min" : "minimal"}{" "}
+                  {m.profile!.volume.toLocaleString(locale)} {m.profile!.unit} ·
+                  USD {m.profile!.price}-{m.profile!.maxPrice}/{m.profile!.unit}
+                </p>
+              </div>
+            ))}
+        </div>
       </div>
-    </>
+    </div>
   );
 }

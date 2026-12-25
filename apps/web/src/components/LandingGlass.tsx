@@ -31,9 +31,12 @@ export default function LandingGlass() {
   const lens = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    // Plays on every visit to the landing page, not once per browser session.
     const reduce = matchMedia("(prefers-reduced-motion: reduce), (forced-colors: active), (prefers-reduced-transparency: reduce)");
     if (reduce.matches || location.hash || scrollY > 0) return;
+    try {
+      if (sessionStorage.getItem("exportara-intro-seen") === "1") return;
+      sessionStorage.setItem("exportara-intro-seen", "1");
+    } catch {}
     setIntro(true);
   }, []);
 
@@ -108,7 +111,7 @@ export default function LandingGlass() {
 
   return <>
     {intro && <div className="glassOpening" aria-hidden="true">
-      <div className="openingTile"><i /><img src="/images/exportara-mark.svg" alt="" /></div>
+      <div className="openingTile"><i /><img src="/images/exportara-mark.svg" width={298} height={239} alt="" /></div>
     </div>}
     <svg width="0" height="0" aria-hidden="true" style={{position:"absolute", pointerEvents:"none"}}>
       <filter id="exportara-refraction" x="0%" y="0%" width="100%" height="100%" colorInterpolationFilters="sRGB">

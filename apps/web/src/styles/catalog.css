@@ -269,8 +269,14 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  flex-wrap: wrap;
+  gap: 8px 10px;
   margin-top: auto;
+  padding-top: 4px;
+}
+.supplier-actions .cta-row {
+  gap: 8px;
+  margin-left: auto;
 }
 .compare-check {
   display: flex;
@@ -376,15 +382,23 @@
   font-size: 12px;
 }
 .compare-dialog {
-  width: min(720px, 94vw);
-  padding: 20px;
-  border: 1px solid var(--border-warm);
-  border-radius: 18px;
-  background: var(--paper);
+  width: min(740px, 94vw);
+  padding: clamp(20px, 2.6vw, 28px);
+  border: 1px solid var(--ws-card-border, var(--border-warm));
+  border-radius: 22px;
+  background: var(--white);
+  box-shadow: 0 24px 60px rgb(9 28 45 / 0.28);
+  overflow-wrap: break-word;
+}
+.compare-dialog::backdrop {
+  background: rgb(9 28 45 / 0.48);
+  backdrop-filter: blur(4px);
 }
 .compare-dialog h2 {
   margin: 0;
   font-size: 20px;
+  font-weight: 700;
+  letter-spacing: -0.025em;
 }
 .table-scroll {
   overflow-x: auto;

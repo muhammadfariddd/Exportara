@@ -405,43 +405,233 @@ export default function Profile({
     });
   };
 
-  if (buyer)
+  if (buyer) {
+    const sectorIdx = sectors.findIndex((s) => s.id === draft.sector);
+    const sectorTitle =
+      sectorIdx >= 0
+        ? en
+          ? english[sectorIdx]
+          : sectors[sectorIdx].label_id
+        : draft.sector;
+    const minNum = Number(numeric.price) || 0;
+    const maxNum = Number(numeric.maxPrice) || 0;
+    const rangeInvalid = minNum > 0 && maxNum > 0 && maxNum < minNum;
+    const locale = en ? "en-US" : "id-ID";
+
     return (
-      <form className="surface brief-form" onSubmit={onSubmit}>
-        <p>
-          {en
-            ? "Your company name and sourcing brief are visible to other accounts."
-            : "Nama perusahaan dan brief pengadaan Anda dapat dilihat oleh akun pemasok lain."}
-        </p>
-        <div className="formgrid">
-          {sectorField}
-          {productField}
-          {hsField}
-          {destinationField}
-          {number("volume", en ? "Minimum order (units)" : "Pesanan minimum (unit)")}
-          {unitField}
-          {number("price", en ? "Min FOB (USD/unit)" : "FOB Minimum (USD/unit)")}
-          {number("maxPrice", en ? "Max FOB (USD/unit)" : "FOB Maksimum (USD/unit)")}
+      <form className="profile-form" onSubmit={onSubmit}>
+        <section
+          className="panel form-head"
+          aria-label={en ? "Sourcing brief summary" : "Ringkasan brief pengadaan"}
+        >
+          <div className="form-head-copy">
+            <strong>
+              {draft.product
+                ? draft.product
+                : en
+                  ? "New sourcing brief"
+                  : "Brief pengadaan baru"}
+            </strong>
+            <span>
+              {sectorTitle}
+              {draft.hs ? ` · HS ${draft.hs}` : ""}
+              {draft.country ? ` · ${draft.country}` : ""}
+            </span>
+          </div>
+          <div className="ws-head-badges" style={{ marginLeft: "auto" }}>
+            <span className="chip">
+              {minNum > 0 && maxNum >= minNum
+                ? `FOB USD ${minNum}-${maxNum}/${draft.unit}`
+                : en
+                  ? "Set target FOB range"
+                  : "Isi rentang FOB target"}
+            </span>
+            <span className="chip">
+              {Number(numeric.volume) > 0
+                ? `MOQ ${Number(numeric.volume).toLocaleString(locale)} ${draft.unit}`
+                : en
+                  ? "Set MOQ"
+                  : "Isi MOQ"}
+            </span>
+          </div>
+        </section>
+
+        <div className="form-layout">
+          <div className="form-main">
+            <section
+              className="panel form-section"
+              aria-labelledby="buyer-sec-1"
+            >
+              <header>
+                <span className="section-chip">1 / 2</span>
+                <h2 id="buyer-sec-1">
+                  {en
+                    ? "Target product & destination"
+                    : "Produk target & negara tujuan"}
+                </h2>
+                <p>
+                  {en
+                    ? "Your company name and sourcing brief are visible to Indonesian suppliers on Exportara."
+                    : "Nama perusahaan dan brief pengadaan Anda ditampilkan kepada pemasok Indonesia di Exportara."}
+                </p>
+              </header>
+              <div className="formgrid">
+                {sectorField}
+                {productField}
+                {hsField}
+                {destinationField}
+              </div>
+              <div style={{ marginTop: 16 }}>{descriptionField}</div>
+            </section>
+
+            <section
+              className="panel form-section"
+              aria-labelledby="buyer-sec-2"
+            >
+              <header>
+                <span className="section-chip">2 / 2</span>
+                <h2 id="buyer-sec-2">
+                  {en
+                    ? "Order volume, FOB budget & certificates"
+                    : "Volume pesanan, anggaran FOB & sertifikasi"}
+                </h2>
+                <p>
+                  {en
+                    ? "Used directly to rank suppliers across capacity (20 pts), certifications (20 pts), and FOB price (10 pts)."
+                    : "Dipakai langsung untuk memeringkat pemasok pada aspek kapasitas (20 poin), sertifikasi (20 poin), dan harga FOB (10 poin)."}
+                </p>
+              </header>
+              <div className="formgrid" style={{ marginBottom: 18 }}>
+                {number(
+                  "volume",
+                  en ? "Minimum order (MOQ)" : "Pesanan minimum (MOQ)",
+                  en
+                    ? "Target quantity per order or monthly shipment."
+                    : "Kuantitas target per pesanan atau kiriman bulanan.",
+                )}
+                {unitField}
+                {number(
+                  "price",
+                  en ? "Min FOB (USD/unit)" : "FOB Minimum (USD/unit)",
+                  en ? "Lower bound of target FOB." : "Batas bawah target FOB.",
+                )}
+                {number(
+                  "maxPrice",
+                  en ? "Max FOB (USD/unit)" : "FOB Maksimum (USD/unit)",
+                  rangeInvalid
+                    ? en
+                      ? "Max FOB must be >= Min FOB."
+                      : "FOB maksimum minimal sama dengan FOB minimum."
+                    : en
+                      ? "Upper bound of target FOB."
+                      : "Batas atas target FOB.",
+                )}
+              </div>
+
+              <div className="cert-grid">
+                {CERT_SUGGESTIONS.map((cert) => {
+                  const owned = ownsCert(cert);
+                  return (
+                    <button
+                      key={cert}
+                      type="button"
+                      className={"cert-chip" + (owned ? " owned" : "")}
+                      aria-pressed={owned}
+                      onClick={() => toggleCert(cert)}
+                    >
+                      <span>{cert}</span>
+                      <small>
+                        {owned
+                          ? en
+                            ? "Required"
+                            : "Wajib"
+                          : en
+                            ? "Optional"
+                            : "Opsional"}
+                      </small>
+                    </button>
+                  );
+                })}
+              </div>
+
+              <label className="field" htmlFor="f-certifications">
+                <span>
+                  {en
+                    ? "Required certificates (comma separated)"
+                    : "Sertifikat yang dibutuhkan (pisahkan koma)"}
+                </span>
+                <input
+                  id="f-certifications"
+                  maxLength={400}
+                  value={draft.certifications}
+                  onChange={(ev) => field("certifications", ev.target.value)}
+                />
+              </label>
+            </section>
+
+            <div className="form-actions">
+              <button disabled={busy || rangeInvalid} className="btn">
+                {en ? "Save brief" : "Simpan brief"} <ArrowRight />
+              </button>
+            </div>
+          </div>
+
+          <aside
+            className="form-rail"
+            aria-label={en ? "Sourcing brief preview" : "Pratinjau brief pengadaan"}
+          >
+            <section className="panel rail-card">
+              <h3>{en ? "Active brief preview" : "Pratinjau brief"}</h3>
+              <ul className="rail-steps">
+                <li>
+                  <span>{en ? "Sector" : "Sektor"}</span>
+                  <b>{sectorTitle}</b>
+                </li>
+                <li>
+                  <span>HS</span>
+                  <b>{draft.hs || "-"}</b>
+                </li>
+                <li>
+                  <span>MOQ</span>
+                  <b>
+                    {Number(numeric.volume) > 0
+                      ? `${Number(numeric.volume).toLocaleString(locale)} ${draft.unit}`
+                      : "-"}
+                  </b>
+                </li>
+                <li>
+                  <span>FOB</span>
+                  <b>
+                    {minNum > 0 && maxNum > 0
+                      ? `$${minNum}-$${maxNum}/${draft.unit}`
+                      : "-"}
+                  </b>
+                </li>
+                <li>
+                  <span>{en ? "Certificates" : "Sertifikat"}</span>
+                  <b>
+                    {certList.length
+                      ? `${certList.length} ${en ? "required" : "wajib"}`
+                      : en
+                        ? "None"
+                        : "Tanpa syarat"}
+                  </b>
+                </li>
+              </ul>
+            </section>
+            <section className="panel rail-card">
+              <h3>{en ? "How suppliers are ranked" : "Cara peringkat pemasok"}</h3>
+              <p>
+                {en
+                  ? "Exportara scores every Indonesian supplier from 0 to 100 across HS code (30), English TF-IDF specs (20), monthly capacity (20), certificates (20), and FOB range (10)."
+                  : "Exportara menilai setiap pemasok Indonesia 0-100 berdasarkan kode HS (30), kemiripan spesifikasi bahasa Inggris (20), kapasitas (20), sertifikat (20), dan rentang FOB (10)."}
+              </p>
+            </section>
+          </aside>
         </div>
-        <label className="field" htmlFor="f-certifications">
-          <span>
-            {en
-              ? "Required certificates (comma separated)"
-              : "Sertifikat yang dibutuhkan (pisahkan koma)"}
-          </span>
-          <input
-            id="f-certifications"
-            maxLength={400}
-            value={draft.certifications}
-            onChange={(ev) => field("certifications", ev.target.value)}
-          />
-        </label>
-        {descriptionField}
-        <button disabled={busy} className="btn">
-          {en ? "Save brief" : "Simpan brief"} <ArrowRight />
-        </button>
       </form>
     );
+  }
 
   return (
     <form className="profile-form" onSubmit={onSubmit}>

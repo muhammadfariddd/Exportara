@@ -35,6 +35,7 @@ export default function Matches({
     p = me.profile!,
     buyer = me.role === "buyer";
   const panel = useRef<HTMLDialogElement>(null);
+  const compareDialog = useRef<HTMLDialogElement>(null);
   const [selected, setSelected] = useState<{
     recipient: Account;
     id: string;
@@ -43,6 +44,8 @@ export default function Matches({
   const [sort, setSort] = useState<"score" | "name" | "volume">("score");
   const [onlySector, setOnlySector] = useState(false);
   const [onlyVerified, setOnlyVerified] = useState(false);
+  const [shown, setShown] = useState(6);
+  const [picked, setPicked] = useState<string[]>([]);
 
   if (buyer)
     return (
@@ -80,11 +83,34 @@ export default function Matches({
       );
     });
 
+  const visible = matches.slice(0, shown);
+  const chosen = picked
+    .map((id) => allMatches.find((r) => r.account.id === id))
+    .filter((r): r is (typeof allMatches)[number] => Boolean(r));
+  const best = chosen.length ? Math.max(...chosen.map((r) => r.total)) : 0;
+
+  function togglePick(id: string) {
+    setPicked((prev) =>
+      prev.includes(id)
+        ? prev.filter((x) => x !== id)
+        : prev.length >= 3
+          ? prev
+          : [...prev, id],
+    );
+  }
+
+  function resetFilters() {
+    setOnlySector(false);
+    setOnlyVerified(false);
+    setQuery("");
+    setShown(6);
+  }
+
   const labels = en
     ? ["HS code", "Description", "Capacity", "Certificates", "FOB price"]
     : ["Kode HS", "Deskripsi", "Kapasitas", "Sertifikasi", "Harga FOB"];
   const simulated =
-    !state.demo && members.some((x) => x.source === "simulasi");
+    !state.demo && members.some((x) => x.role === "buyer" && x.source === "simulasi");
   const sectorIdx = sectors.findIndex((s) => s.id === p.sector);
   const mySectorLabel =
     sectorIdx >= 0
@@ -93,6 +119,33 @@ export default function Matches({
         : sectors[sectorIdx].label_id
       : p.sector;
   const locale = en ? "en-US" : "id-ID";
+  const compareRows: [string, (r: (typeof allMatches)[number]) => string][] = [
+    [en ? "Country" : "Negara", (r) => r.b.country],
+    [en ? "HS code" : "Kode HS", (r) => r.b.hs],
+    [
+      en ? "Target volume" : "Kebutuhan volume",
+      (r) => `${r.b.volume.toLocaleString(locale)} ${r.b.unit}`,
+    ],
+    [
+      en ? "Target FOB" : "Rentang FOB",
+      (r) => `USD ${r.b.price}-${r.b.maxPrice}/${r.b.unit}`,
+    ],
+    [
+      en ? "Required certs" : "Syarat sertifikat",
+      (r) => r.b.certifications || (en ? "None required" : "Tidak disyaratkan"),
+    ],
+    [
+      en ? "Match score" : "Skor kecocokan",
+      (r) =>
+        `${r.total}${
+          r.total === best
+            ? en
+              ? " · best"
+              : " · terbaik"
+            : ` (-${(best - r.total).toFixed(1)})`
+        }`,
+    ],
+  ];
 
   return (
     <div className="catalog">
@@ -117,7 +170,8 @@ export default function Matches({
           </span>
         </div>
         <a href="/dashboard/kesiapan" className="text-link">
-          {en ? "Edit profile" : "Ubah profil"} <span aria-hidden="true">→</span>
+          <span>{en ? "Edit profile" : "Ubah profil"}</span>
+          <ArrowRight aria-hidden="true" />
         </a>
       </div>
 
@@ -136,7 +190,10 @@ export default function Matches({
             name="buyer-search"
             type="search"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setShown(6);
+            }}
             placeholder={
               en
                 ? "Search buyer name, country, product, or HS…"
@@ -172,8 +229,23 @@ export default function Matches({
         <button
           type="button"
           className="filter-chip"
+          aria-pressed={!onlySector && !onlyVerified}
+          onClick={() => {
+            setOnlySector(false);
+            setOnlyVerified(false);
+            setShown(6);
+          }}
+        >
+          {en ? "All buyers" : "Semua pembeli"}
+        </button>
+        <button
+          type="button"
+          className="filter-chip"
           aria-pressed={onlySector}
-          onClick={() => setOnlySector((v) => !v)}
+          onClick={() => {
+            setOnlySector((v) => !v);
+            setShown(6);
+          }}
         >
           {en ? `Same sector (${mySectorLabel})` : `Sektor sama (${mySectorLabel})`}
         </button>
@@ -181,19 +253,24 @@ export default function Matches({
           type="button"
           className="filter-chip"
           aria-pressed={onlyVerified}
-          onClick={() => setOnlyVerified((v) => !v)}
+          onClick={() => {
+            setOnlyVerified((v) => !v);
+            setShown(6);
+          }}
         >
-          {en ? "Registered buyer accounts" : "Akun pembeli terdaftar"}
+          {state.demo
+            ? en
+              ? "Accepts proposals (Demo)"
+              : "Bisa dikirimi penawaran"
+            : en
+              ? "Registered buyer accounts"
+              : "Akun pembeli terdaftar"}
         </button>
         {(onlySector || onlyVerified || query) && (
           <button
             type="button"
             className="filter-chip clear"
-            onClick={() => {
-              setOnlySector(false);
-              setOnlyVerified(false);
-              setQuery("");
-            }}
+            onClick={resetFilters}
           >
             {en ? "Reset filters" : "Reset filter"}
           </button>
@@ -208,6 +285,11 @@ export default function Matches({
               ? "No buyers match these filters"
               : "Tidak ada pembeli yang sesuai filter"
           }
+          action={
+            <button type="button" className="btn" onClick={resetFilters}>
+              {en ? "Reset filters" : "Reset filter"}
+            </button>
+          }
         >
           {en
             ? "Adjust your search keyword or clear filters to see all buyer profiles."
@@ -215,160 +297,287 @@ export default function Matches({
         </EmptyState>
       ) : (
         <div className="supplier-grid">
-          {matches.map(({ account, total, points, missing, s, b }, idx) => (
-            <article className="supplier-card" key={account.id}>
-              <div className="supplier-top">
-                <span
-                  className={"mono " + (idx % 2 ? "mono-b" : "mono-a")}
-                  aria-hidden="true"
-                >
-                  {initials(account.name)}
-                </span>
-                <div className="supplier-id">
-                  <div className="supplier-name">
-                    <h3>{account.name}</h3>
-                    {!account.source ? (
-                      <span className="source-badge verified">
-                        {state.demo
-                          ? en
-                            ? "SAMPLE"
-                            : "SIMULASI"
-                          : en
-                            ? "REGISTERED"
-                            : "TERDAFTAR"}
-                      </span>
-                    ) : account.source === "simulasi" ? (
-                      <span className="source-badge simulation">
-                        {en ? "SIMULATION" : "SIMULASI"}
-                      </span>
-                    ) : (
-                      <span className="source-badge reference">
-                        {en ? "REFERENCE" : "REFERENSI"}
-                      </span>
-                    )}
+          {visible.map(({ account, total, points, missing, s, b }, idx) => {
+            const checked = picked.includes(account.id);
+            return (
+              <article className="supplier-card" key={account.id}>
+                <div className="supplier-top">
+                  <span
+                    className={"mono " + (idx % 2 ? "mono-b" : "mono-a")}
+                    aria-hidden="true"
+                  >
+                    {initials(account.name)}
+                  </span>
+                  <div className="supplier-id">
+                    <div className="supplier-name">
+                      <h3>{account.name}</h3>
+                      {!account.source ? (
+                        <span className="source-badge verified">
+                          {state.demo
+                            ? en
+                              ? "DEMO ACCOUNT"
+                              : "AKUN DEMO"
+                            : en
+                              ? "VERIFIED"
+                              : "TERVERIFIKASI"}
+                        </span>
+                      ) : account.source === "simulasi" ? (
+                        <span className="source-badge simulation">
+                          {en ? "SIMULATION" : "SIMULASI"}
+                        </span>
+                      ) : (
+                        <span className="source-badge reference">
+                          {en ? "REFERENCE" : "REFERENSI"}
+                        </span>
+                      )}
+                    </div>
+                    <p>
+                      {b.country} · HS {b.hs}
+                      {b.sector !== p.sector
+                        ? en
+                          ? " · Different sector"
+                          : " · Sektor berbeda"
+                        : ""}
+                    </p>
                   </div>
-                  <p>
-                    {b.country} · HS {b.hs}
-                    {b.sector !== p.sector
-                      ? en
-                        ? " · Different sector"
-                        : " · Sektor berbeda"
-                      : ""}
-                  </p>
+                  <Ring
+                    value={Math.round(total)}
+                    size={60}
+                    stroke={5.5}
+                    suffix=""
+                    caption={en ? "score" : "skor"}
+                    ariaLabel={
+                      en
+                        ? `Match score ${total} of 100`
+                        : `Skor kecocokan ${total} dari 100`
+                    }
+                  />
                 </div>
-                <Ring
-                  value={Math.round(total)}
-                  size={48}
-                  stroke={4.5}
-                  ariaLabel={
-                    en
-                      ? `Match score ${total} of 100`
-                      : `Skor kecocokan ${total} dari 100`
-                  }
-                />
-              </div>
 
-              <strong className="supplier-product">{b.product}</strong>
-              <p className="supplier-desc">{b.description}</p>
+                <strong className="supplier-product">{b.product}</strong>
+                <p className="supplier-desc">{b.description}</p>
 
-              <div className="component-bars">
-                {points.map((x, i) => (
-                  <div key={i}>
-                    <span className="bar-label">{labels[i]}</span>
-                    <span className="bar-track">
-                      <i
-                        style={{ width: `${(x / weights[i]) * 100}%` }}
-                        aria-hidden="true"
-                      />
-                    </span>
+                <div className="component-bars">
+                  {points.map((x, i) => (
+                    <div key={i}>
+                      <span className="bar-label">{labels[i]}</span>
+                      <span className="bar-track">
+                        <i
+                          style={{ width: `${(x / weights[i]) * 100}%` }}
+                          aria-hidden="true"
+                        />
+                      </span>
+                      <b>
+                        {x}/{weights[i]}
+                      </b>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="match-compare-box">
+                  <div className="match-compare-row">
+                    <span>{en ? "HS code" : "Kode HS"}</span>
                     <b>
-                      {x}/{weights[i]}
+                      {s.hs} → {b.hs}
                     </b>
                   </div>
-                ))}
-              </div>
+                  <div className="match-compare-row">
+                    <span>Volume</span>
+                    <b>
+                      {s.volume.toLocaleString(locale)} {s.unit} →{" "}
+                      {b.volume.toLocaleString(locale)} {b.unit}
+                    </b>
+                  </div>
+                  <div className="match-compare-row">
+                    <span>{en ? "FOB price" : "Harga FOB"}</span>
+                    <b>
+                      ${s.price} → ${b.price}-${b.maxPrice}/{b.unit}
+                    </b>
+                  </div>
+                  {s.unit !== b.unit && (
+                    <small className="match-warn">
+                      {en
+                        ? `Different units (${s.unit} vs ${b.unit}): capacity & price score 0.`
+                        : `Satuan berbeda (${s.unit} vs ${b.unit}): poin kapasitas & harga 0.`}
+                    </small>
+                  )}
+                  {missing.length > 0 && (
+                    <small className="match-warn">
+                      {en
+                        ? `Missing certificates: ${missing.join(", ")}`
+                        : `Sertifikat belum terpenuhi: ${missing.join(", ")}`}
+                    </small>
+                  )}
+                </div>
 
-              <div className="match-compare-box">
-                <div className="match-compare-row">
-                  <span>{en ? "HS code" : "Kode HS"}</span>
-                  <b>
-                    {s.hs} → {b.hs}
-                  </b>
-                </div>
-                <div className="match-compare-row">
-                  <span>Volume</span>
-                  <b>
-                    {s.volume} {s.unit} → {b.volume} {b.unit}
-                  </b>
-                </div>
-                <div className="match-compare-row">
-                  <span>{en ? "FOB price" : "Harga FOB"}</span>
-                  <b>
-                    ${s.price} → ${b.price}–${b.maxPrice}/{b.unit}
-                  </b>
-                </div>
-                {s.unit !== b.unit && (
-                  <small className="match-warn">
+                {account.source && account.source !== "simulasi" && (
+                  <p className="supplier-source-note">
                     {en
-                      ? `Different units (${s.unit} vs ${b.unit}): capacity & price score 0.`
-                      : `Satuan berbeda (${s.unit} vs ${b.unit}): poin kapasitas & harga 0.`}
-                  </small>
+                      ? "Reference comparison profile · "
+                      : "Profil referensi perbandingan · "}
+                    <a
+                      href={account.source}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="underline"
+                    >
+                      {en ? "Source" : "Sumber"} ({account.updated})
+                    </a>
+                  </p>
                 )}
-                {missing.length > 0 && (
-                  <small className="match-warn">
-                    {en
-                      ? `Missing certificates: ${missing.join(", ")}`
-                      : `Sertifikat belum terpenuhi: ${missing.join(", ")}`}
-                  </small>
-                )}
-              </div>
 
-              {account.source && account.source !== "simulasi" && (
-                <p className="supplier-source-note">
-                  {en
-                    ? "Reference comparison profile · "
-                    : "Profil referensi perbandingan · "}
-                  <a
-                    href={account.source}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline"
-                  >
-                    {en ? "Source" : "Sumber"} ({account.updated})
-                  </a>
-                </p>
-              )}
-
-              <div className="supplier-actions">
-                <button
-                  type="button"
-                  className="btn ghost"
-                  disabled={busy}
-                  onClick={() => consult(account.id)}
-                >
-                  {en ? "Consult" : "Konsultasi"} <ArrowRight />
-                </button>
-                {!account.source && (
-                  <button
-                    type="button"
-                    className="btn"
-                    disabled={busy}
-                    onClick={() => {
-                      setSelected({
-                        recipient: account,
-                        id: crypto.randomUUID(),
-                      });
-                      panel.current!.showModal();
-                    }}
-                  >
-                    {en ? "Send proposal" : "Ajukan penawaran"} <ArrowRight />
-                  </button>
-                )}
-              </div>
-            </article>
-          ))}
+                <div className="supplier-actions">
+                  <label className="compare-check">
+                    <input
+                      name={`compare-buyer-${account.id}`}
+                      type="checkbox"
+                      checked={checked}
+                      disabled={!checked && picked.length >= 3}
+                      onChange={() => togglePick(account.id)}
+                    />
+                    {en ? "Compare" : "Bandingkan"}
+                  </label>
+                  <div className="cta-row">
+                    <button
+                      type="button"
+                      className="btn ghost"
+                      disabled={busy}
+                      onClick={() => consult(account.id)}
+                    >
+                      {en ? "Consult" : "Konsultasi"}
+                    </button>
+                    {!account.source && (
+                      <button
+                        type="button"
+                        className="btn"
+                        disabled={busy}
+                        onClick={() => {
+                          setSelected({
+                            recipient: account,
+                            id: crypto.randomUUID(),
+                          });
+                          panel.current!.showModal();
+                        }}
+                      >
+                        {en ? "Send proposal" : "Ajukan penawaran"}{" "}
+                        <ArrowRight />
+                      </button>
+                    )}
+                  </div>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
+
+      {matches.length > 0 && (
+        <div className="catalog-foot">
+          <p>
+            {en
+              ? `Showing ${visible.length} of ${matches.length} buyers`
+              : `Menampilkan ${visible.length} dari ${matches.length} pembeli`}
+          </p>
+          {shown < matches.length && (
+            <button
+              type="button"
+              className="btn ghost"
+              onClick={() => setShown(shown + 6)}
+            >
+              {en ? "Load more" : "Muat lebih banyak"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {picked.length > 0 && (
+        <div
+          className="compare-tray"
+          role="region"
+          aria-label={en ? "Compare buyers" : "Bandingkan pembeli"}
+        >
+          <div className="tray-chips">
+            {chosen.map((r) => (
+              <span className="tray-chip" key={r.account.id}>
+                {r.account.name}
+                <button
+                  type="button"
+                  aria-label={
+                    en ? `Remove ${r.account.name}` : `Hapus ${r.account.name}`
+                  }
+                  onClick={() => togglePick(r.account.id)}
+                >
+                  <X aria-hidden="true" />
+                </button>
+              </span>
+            ))}
+          </div>
+          <div className="tray-actions">
+            <button
+              type="button"
+              className="tray-clear"
+              onClick={() => setPicked([])}
+            >
+              {en ? "Clear" : "Bersihkan"}
+            </button>
+            <button
+              type="button"
+              className="btn"
+              disabled={picked.length < 2}
+              onClick={() => compareDialog.current?.showModal()}
+            >
+              {en
+                ? `Compare (${picked.length})`
+                : `Bandingkan (${picked.length})`}{" "}
+              <ArrowRight />
+            </button>
+          </div>
+        </div>
+      )}
+
+      <dialog
+        className="compare-dialog"
+        ref={compareDialog}
+        onClick={(e) => {
+          if (e.target === e.currentTarget) compareDialog.current?.close();
+        }}
+      >
+        <div className="between">
+          <h2>{en ? "Compare buyers" : "Bandingkan pembeli"}</h2>
+          <button
+            type="button"
+            className="icon-btn"
+            aria-label={en ? "Close" : "Tutup"}
+            onClick={() => compareDialog.current?.close()}
+          >
+            <X />
+          </button>
+        </div>
+        <div className="table-scroll">
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{en ? "Attribute" : "Atribut"}</th>
+                {chosen.map((r) => (
+                  <th scope="col" key={r.account.id}>
+                    {r.account.name}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {compareRows.map(([label, value]) => (
+                <tr key={label}>
+                  <th scope="row">{label}</th>
+                  {chosen.map((r) => (
+                    <td key={r.account.id}>{value(r)}</td>
+                  ))}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </dialog>
 
       <details className="panel score-explainer">
         <summary>

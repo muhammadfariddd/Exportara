@@ -7,12 +7,14 @@ import {
   Eye,
   EyeOff,
   LogIn,
+  RefreshCw,
   ShoppingBag,
+  X,
 } from "lucide-react";
 import Brand from "@/components/ui/Brand";
 import ThemeToggle from "@/components/ui/ThemeToggle";
 import { useDocumentTitle } from "@/components/ui/useDocumentTitle";
-import { demo, request, sectors, Role } from "@/model";
+import { demo, english, request, sectors, Role } from "@/model";
 import "./login.css";
 
 export default function Login() {
@@ -22,6 +24,7 @@ export default function Login() {
     [register, setRegister] = useState(false),
     [showPassword, setShowPassword] = useState(false),
     [busy, setBusy] = useState(false),
+    [demoRoleLoading, setDemoRoleLoading] = useState<Role | null>(null),
     [error, setError] = useState(""),
     [sector, setSector] = useState<string>();
   const t = (a: string, b: string) => (en ? b : a);
@@ -49,16 +52,26 @@ export default function Login() {
 
   async function startDemo(side: Role) {
     setBusy(true);
+    setDemoRoleLoading(side);
     setError("");
     if (languageChosen) {
       try {
         localStorage.setItem(`exportara-ws-lang-${side}`, en ? "en" : "id");
       } catch {}
+    } else {
+      try {
+        localStorage.setItem(
+          `exportara-ws-lang-${side}`,
+          side === "buyer" ? "en" : "id",
+        );
+      } catch {}
     }
     try {
       await demo(side, sector);
-    } finally {
+    } catch (e) {
+      setError((e as Error).message);
       setBusy(false);
+      setDemoRoleLoading(null);
     }
   }
 
@@ -101,9 +114,21 @@ export default function Login() {
     document.documentElement.lang = en ? "en" : "id";
   }, [en]);
 
+  const sectorIdx = sector ? sectors.findIndex((s) => s.id === sector) : -1;
+  const selectedSectorLabel =
+    sectorIdx >= 0
+      ? en
+        ? english[sectorIdx]
+        : sectors[sectorIdx].label_id
+      : undefined;
+
   const quickAccess = (
     <section className="authQuick" aria-labelledby="quick-login-title">
-      <h2 id="quick-login-title">{t("Masuk cepat", "Quick access")}</h2>
+      <div className="between" style={{ marginBottom: 10 }}>
+        <h2 id="quick-login-title" style={{ margin: 0 }}>
+          {t("Masuk cepat (Simulasi Demo)", "Quick access (Demo)")}
+        </h2>
+      </div>
       <div className="authQuickActions">
         <button
           type="button"
@@ -111,7 +136,14 @@ export default function Login() {
           disabled={busy}
           onClick={() => startDemo("umkm")}
         >
-          {t("Lanjut sebagai UMKM", "Continue as UMKM")}
+          {demoRoleLoading === "umkm" && (
+            <RefreshCw className="authSpin" aria-hidden="true" />
+          )}
+          <span>
+            {demoRoleLoading === "umkm"
+              ? t("Menyiapkan...", "Loading...")
+              : t("Lanjut sebagai UMKM", "Continue as UMKM")}
+          </span>
         </button>
         <button
           type="button"
@@ -119,7 +151,14 @@ export default function Login() {
           disabled={busy}
           onClick={() => startDemo("buyer")}
         >
-          {t("Lanjut sebagai Pembeli", "Continue as Buyer")}
+          {demoRoleLoading === "buyer" && (
+            <RefreshCw className="authSpin" aria-hidden="true" />
+          )}
+          <span>
+            {demoRoleLoading === "buyer"
+              ? t("Menyiapkan...", "Loading...")
+              : t("Lanjut sebagai Pembeli", "Continue as Buyer")}
+          </span>
         </button>
       </div>
     </section>
@@ -191,8 +230,25 @@ export default function Login() {
           )}
         </header>
 
+        {selectedSectorLabel && (
+          <div className="authSectorBadge">
+            <span>
+              {t("Sektor dipilih:", "Selected sector:")}{" "}
+              <strong>{selectedSectorLabel}</strong>
+            </span>
+            <button
+              type="button"
+              aria-label={t("Hapus pilihan sektor", "Clear selected sector")}
+              onClick={() => setSector(undefined)}
+            >
+              <X aria-hidden="true" />
+            </button>
+          </div>
+        )}
+
         {!role ? (
           <>
+            {error && <p role="alert">{error}</p>}
             <div className="authRoles">
               <button
                 type="button"

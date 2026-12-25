@@ -141,8 +141,8 @@ export default function UmkmSummary({
             </h2>
           </div>
           <a className="bento-banner-link" href={href(1)}>
-            {en ? "Readiness & FOB" : "Kesiapan & FOB"}{" "}
-            <span aria-hidden="true">→</span>
+            <span>{en ? "Readiness & FOB" : "Kesiapan & FOB"}</span>
+            <ArrowRight aria-hidden="true" />
           </a>
         </div>
         <div className="bento-metrics">
@@ -342,8 +342,8 @@ export default function UmkmSummary({
               {en ? "Complete profile" : "Lengkapi profil"} <ArrowRight />
             </a>
             <a className="text-link" href="/panduan">
-              {en ? "Read export guide" : "Baca panduan"}{" "}
-              <span aria-hidden="true">→</span>
+              <span>{en ? "Read export guide" : "Baca panduan"}</span>
+              <ArrowRight aria-hidden="true" />
             </a>
           </div>
         </div>
@@ -421,8 +421,8 @@ export default function UmkmSummary({
                 {en ? "Top matched buyers" : "Pembeli paling cocok"}
               </h3>
               <a className="text-link" href={href(2)}>
-                {en ? "View all" : "Lihat semua"}{" "}
-                <span aria-hidden="true">→</span>
+                <span>{en ? "View all" : "Lihat semua"}</span>
+                <ArrowRight aria-hidden="true" />
               </a>
             </div>
             {!matches.length && (
@@ -454,12 +454,13 @@ export default function UmkmSummary({
                     </div>
                     <Ring
                       value={Math.round(total)}
-                      size={42}
+                      size={44}
                       stroke={4}
+                      suffix=""
                       ariaLabel={
                         en
-                          ? `Match score ${Math.round(total)}`
-                          : `Skor kecocokan ${Math.round(total)}`
+                          ? `Match score ${Math.round(total)} of 100`
+                          : `Skor kecocokan ${Math.round(total)} dari 100`
                       }
                     />
                   </div>
@@ -481,8 +482,8 @@ export default function UmkmSummary({
                       disabled={busy}
                       onClick={() => consult(account.id)}
                     >
-                      {en ? "Consult" : "Konsultasi"}{" "}
-                      <span aria-hidden="true">→</span>
+                      <span>{en ? "Consult" : "Konsultasi"}</span>
+                      <ArrowRight aria-hidden="true" />
                     </button>
                   </div>
                 </li>
@@ -514,10 +515,12 @@ export default function UmkmSummary({
             )}
             {waiting.length ? (
               <a className="attention-link" href={href(3)}>
-                {en
-                  ? `${waiting.length} proposals in progress`
-                  : `${waiting.length} penawaran sedang berjalan`}{" "}
-                <span aria-hidden="true">→</span>
+                <span>
+                  {en
+                    ? `${waiting.length} proposals in progress`
+                    : `${waiting.length} penawaran sedang berjalan`}
+                </span>
+                <ArrowRight aria-hidden="true" />
               </a>
             ) : (
               <div className="mini-empty">

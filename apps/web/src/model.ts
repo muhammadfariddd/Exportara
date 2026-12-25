@@ -167,6 +167,7 @@ export interface State {
   referenceError?: boolean;
   me: Account;
   demo: boolean;
+  demoSector?: string;
   members: Account[];
   offers: Proposal[];
   ratings?: ReviewSummary[];
@@ -233,10 +234,6 @@ export const chatAgree = (room: string) =>
 export const chatReview = (room: string, rating: number, body: string) =>
   chatFetch<ChatDetail>({ action: "review", room, rating, body });
 export async function demo(role: Role, sector?: string) {
-  try {
-    await request({ action: "demo", role, sector });
-    location.assign(destination(role));
-  } catch (e) {
-    alert((e as Error).message);
-  }
+  await request({ action: "demo", role, sector });
+  location.assign(destination(role));
 }

@@ -38,7 +38,6 @@ import {
   english,
   questions,
   Role,
-  demo,
   destination,
 } from "@/model";
 import ThemeToggle from "./ui/ThemeToggle";
@@ -173,6 +172,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
   const [en, setEn] = useState(isBuyer);
   const [state, setState] = useState<State>(),
     [busy, setBusy] = useState(false),
+    [switchingDemo, setSwitchingDemo] = useState(false),
     [error, setError] = useState(""),
     [profileOpen, setProfileOpen] = useState(false);
 
@@ -436,6 +436,31 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
     };
   }, [profileOpen]);
 
+  async function switchDemo(nextRole: Role, nextSector?: string) {
+    if (switchingDemo) return;
+    setSwitchingDemo(true);
+    setError("");
+    setProfileOpen(false);
+    try {
+      await request({
+        action: "demo",
+        role: nextRole,
+        sector: nextSector || state?.demoSector || profile?.sector,
+      });
+      if (nextRole === role) {
+        const fresh = await loadWorkspace();
+        if (fresh) setState(fresh);
+        if (queryString) navigateWorkspace(activeTab, "", true);
+        setSwitchingDemo(false);
+      } else {
+        location.assign(destination(nextRole));
+      }
+    } catch (e) {
+      setError((e as Error).message);
+      setSwitchingDemo(false);
+    }
+  }
+
   async function consult(id: string) {
     setBusy(true);
     setError("");
@@ -581,34 +606,6 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
           </nav>
 
           <div className="ws-actions">
-            {state?.demo && (
-              <button
-                type="button"
-                className="ws-switch-pill"
-                onClick={() => demo(isBuyer ? "umkm" : "buyer")}
-                title={
-                  isBuyer
-                    ? en
-                      ? "Switch to UMKM workspace"
-                      : "Beralih ke ruang kerja UMKM"
-                    : en
-                      ? "Switch to Buyer workspace"
-                      : "Beralih ke ruang kerja Pembeli"
-                }
-              >
-                <ArrowLeftRight aria-hidden="true" />
-                <span>
-                  {isBuyer
-                    ? en
-                      ? "Continue as UMKM"
-                      : "Lanjut sebagai UMKM"
-                    : en
-                      ? "Continue as Buyer"
-                      : "Lanjut sebagai Pembeli"}
-                </span>
-              </button>
-            )}
-
             <div
               className="ws-lang-switch"
               data-en={en ? "true" : "false"}
@@ -716,10 +713,8 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                       <button
                         type="button"
                         role="menuitem"
-                        onClick={() => {
-                          setProfileOpen(false);
-                          void demo(isBuyer ? "umkm" : "buyer");
-                        }}
+                        disabled={switchingDemo}
+                        onClick={() => void switchDemo(isBuyer ? "umkm" : "buyer")}
                       >
                         <ArrowLeftRight aria-hidden="true" />
                         <span>
@@ -808,6 +803,72 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                     <small>{en ? "· Sample" : "· Simulasi"}</small>
                   )}
                 </span>
+
+                {state?.demo && (
+                  <>
+                    <label className="ws-demo-sector">
+                      <span className="sr-only">
+                        {en ? "Demo product sector" : "Sektor produk simulasi"}
+                      </span>
+                      <select
+                        name="demo-sector"
+                        disabled={switchingDemo || busy}
+                        value={
+                          state.demoSector || profile?.sector || "agriculture"
+                        }
+                        aria-label={
+                          en ? "Demo product sector" : "Sektor produk simulasi"
+                        }
+                        onChange={(e) =>
+                          void switchDemo(role, e.target.value)
+                        }
+                      >
+                        {sectors.map((s, idx) => (
+                          <option key={s.id} value={s.id}>
+                            {en ? english[idx] : s.label_id}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+
+                    <button
+                      type="button"
+                      className="ws-switch-pill"
+                      disabled={switchingDemo || busy}
+                      onClick={() =>
+                        void switchDemo(isBuyer ? "umkm" : "buyer")
+                      }
+                      title={
+                        isBuyer
+                          ? en
+                            ? "Switch to UMKM workspace"
+                            : "Beralih ke ruang kerja UMKM"
+                          : en
+                            ? "Switch to Buyer workspace"
+                            : "Beralih ke ruang kerja Pembeli"
+                      }
+                    >
+                      {switchingDemo ? (
+                        <RefreshCw className="ws-spin" aria-hidden="true" />
+                      ) : (
+                        <ArrowLeftRight aria-hidden="true" />
+                      )}
+                      <span>
+                        {switchingDemo
+                          ? en
+                            ? "Switching..."
+                            : "Mengalihkan..."
+                          : isBuyer
+                            ? en
+                              ? "Continue as UMKM"
+                              : "Lanjut sebagai UMKM"
+                            : en
+                              ? "Continue as Buyer"
+                              : "Lanjut sebagai Pembeli"}
+                      </span>
+                    </button>
+                  </>
+                )}
               </div>
             </div>
           </header>
@@ -896,6 +957,7 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                     state={state}
                     samples={index === 4}
                     reply={(data) => submit(data, href(3))}
+                    consult={consult}
                     busy={busy}
                     en={en}
                   />
@@ -981,6 +1043,17 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
                             {en ? "Browse suppliers" : "Lihat pemasok"}{" "}
                             <ArrowRight />
                           </a>
+                          {state.demo && (
+                            <button
+                              type="button"
+                              className="btn ghost"
+                              disabled={switchingDemo || busy}
+                              onClick={() => void switchDemo("umkm")}
+                            >
+                              <ArrowLeftRight aria-hidden="true" />
+                              {en ? "Continue as UMKM" : "Lanjut sebagai UMKM"}
+                            </button>
+                          )}
                         </div>
                       </section>
                     </div>

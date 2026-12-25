@@ -651,8 +651,8 @@ const TOPICS: TopicEntry[] = [
       "sign",
     ],
     checked: CHECKED_DATE,
-    actionId: { label: "Masuk / Coba Mode Demo", href: "/login?role=umkm" },
-    actionEn: { label: "Log in / Try 1-Click Demo", href: "/login?role=umkm&lang=en" },
+    actionId: { label: "Masuk / Coba Mode Demo", href: "/login" },
+    actionEn: { label: "Log in / Try 1-Click Demo", href: "/login?lang=en" },
     followUpsId: [
       "Apa saja 3 langkah utama di dalam dashboard UMKM?",
       "Apakah Exportara memungut komisi transaksi?",
@@ -784,7 +784,7 @@ function matchSectorChecklist(tokens: Set<string>, en: boolean): AssistantResult
         ],
         suggestedAction: {
           label: en ? `Start with ${english[idx]}` : `Cek kesiapan ${sector.label_id}`,
-          href: `/login?role=umkm&sector=${sector.id}`,
+          href: `/login?sector=${sector.id}${en ? "&lang=en" : ""}`,
         },
         followUps: en
           ? [
@@ -881,7 +881,7 @@ function matchMarketIntelligence(q: string, tokens: Set<string>, en: boolean): A
         ],
         suggestedAction: {
           label: en ? "Explore sector & markets" : "Coba di ruang kerja UMKM",
-          href: `/login?role=umkm&sector=${meta.sectorId}`,
+          href: `/login?sector=${meta.sectorId}${en ? "&lang=en" : ""}`,
         },
         followUps: en
           ? [

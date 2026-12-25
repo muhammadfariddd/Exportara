@@ -710,11 +710,11 @@ export default function Consultations({
                   <span className="eyebrow">
                     {en ? "Offer" : "Penawaran"} #{offer.id.slice(0, 8)}
                   </span>
-                  <b className="badge">
+                  <span className="status-pill">
                     {en
                       ? offer.status
                       : (STATUS_ID[offer.status] ?? offer.status)}
-                  </b>
+                  </span>
                 </div>
                 <h3>{offer.snapshot.product}</h3>
                 <p>
@@ -906,11 +906,13 @@ export default function Consultations({
             </p>
           </>
         ) : (
-          <p className="hint">
-            {en
-              ? "Select a conversation to see its context."
-              : "Pilih percakapan untuk melihat konteksnya."}
-          </p>
+          <section className="panel rail-card">
+            <p className="hint" style={{ margin: 0 }}>
+              {en
+                ? "Select a conversation to inspect match score, profile specs, and quick actions."
+                : "Pilih salah satu percakapan untuk melihat skor kecocokan, profil produk, dan aksi cepat."}
+            </p>
+          </section>
         )}
       </aside>
     </div>

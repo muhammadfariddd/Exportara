@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomUUID } from "node:crypto";
-import { transaction } from "@/server/db";
+import { readOnly, transaction } from "@/server/db";
 import { answerExportQuestion, type ProfileContext } from "@/server/exportAssistant";
 
 export const runtime = "nodejs";
@@ -24,7 +24,7 @@ async function resolveCaller(r: NextRequest): Promise<CallerIdentity> {
   const rawSession = r.cookies.get("session")?.value;
   if (rawSession) {
     const token = createHash("sha256").update(rawSession).digest("hex");
-    const [row] = await transaction((q) =>
+    const [row] = await readOnly((q) =>
       q(
         "SELECT a.id, a.name, a.role, a.profile FROM accounts a JOIN sessions s ON s.account=a.id WHERE s.token=? AND s.expiry>?",
         token,
@@ -95,7 +95,7 @@ export async function GET(r: NextRequest) {
   const limit = getQuestionLimit();
   try {
     const caller = await resolveCaller(r);
-    const [row] = await transaction((q) =>
+    const [row] = await readOnly((q) =>
       q("SELECT count FROM chatbot_usage WHERE subject=?", caller.subject),
     );
     const used = Math.min(limit, Math.max(0, Number(row?.count || 0)));

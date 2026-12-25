@@ -70,9 +70,10 @@ export default function Home() {
   }
 
   const t = (id: string, enText: string) => (en ? enText : id);
-  const langSuffix = en ? "&lang=en" : "";
-  const umkm = "/login?role=umkm" + langSuffix,
-    buyer = "/login?role=buyer" + langSuffix;
+  const langQuery = en ? "?lang=en" : "";
+  const entry = "/login" + langQuery;
+  const umkm = "/login?role=umkm" + (en ? "&lang=en" : ""),
+    buyer = "/login?role=buyer" + (en ? "&lang=en" : "");
   useEffect(() => {
     const reduce = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setAnimated(!reduce.matches);
@@ -286,7 +287,7 @@ export default function Home() {
                 "Check your export readiness and find buyers looking for your product.",
               )}
             </p>
-            <a className="btn" href={umkm}>
+            <a className="btn" href={entry}>
               {labels[0]} <ArrowRight />
             </a>
           </div>
@@ -444,7 +445,9 @@ export default function Home() {
               <div className="strip">
                 {sectors.map((s, i) => (
                   <a
-                    href={umkm + "&sector=" + s.id}
+                    href={
+                      "/login?sector=" + s.id + (en ? "&lang=en" : "")
+                    }
                     onFocus={(e) => {
                       if (motion && e.target.matches(":focus-visible"))
                         seek("sectors", i < 4 ? 0.05 : 0.95);
@@ -526,7 +529,7 @@ export default function Home() {
               E<span>xpor</span>tara
             </div>
             <h2>Source products from Indonesia.</h2>
-            <a className="btn" href={buyer}>
+            <a className="btn" href={"/login?lang=en"}>
               Create a buyer brief <ArrowRight />
             </a>
           </div>

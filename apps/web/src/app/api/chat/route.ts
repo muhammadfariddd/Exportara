@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { createHash, randomUUID } from "node:crypto";
 import { z } from "zod";
-import { transaction, Query } from "@/server/db";
+import { readOnly, transaction, Query } from "@/server/db";
 import { references } from "@/server/references";
 import {
   Account,
@@ -223,6 +223,74 @@ async function handle(r: NextRequest) {
       .update(r.cookies.get("session")?.value || "")
       .digest("hex");
     const now = new Date().toISOString();
+    const roomIdParam = !post ? r.nextUrl.searchParams.get("room") : null;
+    if (!post && !roomIdParam) {
+      return await readOnly(async (q: Query) => {
+        const [row] = await q(
+          "SELECT a.* FROM accounts a JOIN sessions s ON s.account=a.id WHERE s.token=? AND s.expiry>?",
+          key,
+          now,
+        );
+        if (!row) throw new Problem("Masuk kembali / Please sign in", 401);
+        const me = account(row);
+        const [scopeAccounts, rooms, unreadRows] = await Promise.all([
+          q(
+            "SELECT id,name,role,updated,profile FROM accounts WHERE scope=?",
+            row.scope,
+          ),
+          q(
+            "SELECT * FROM chat_rooms WHERE buyer=? OR supplier=? ORDER BY updated DESC LIMIT 50",
+            me.id,
+            me.id,
+          ),
+          q(
+            "SELECT room, COUNT(*) AS n FROM chat_messages WHERE sender<>? AND read_at='' GROUP BY room",
+            me.id,
+          ),
+        ]);
+        const directory = new Map<string, Account>();
+        const accountIds = new Set<string>();
+        for (const item of scopeAccounts) {
+          const value = account(item);
+          directory.set(value.id, value);
+          accountIds.add(value.id);
+        }
+        try {
+          for (const item of references(row.scope !== "live"))
+            directory.set(item.id, item);
+        } catch (e) {
+          console.error(e);
+        }
+        const counts = new Map(
+          unreadRows.map((x) => [x.room, Number(x.n)]),
+        );
+        const lastMap = new Map<string, string>();
+        if (rooms.length > 0) {
+          const placeholders = rooms.map(() => "?").join(",");
+          const msgRows = await q(
+            `SELECT room, body FROM chat_messages WHERE room IN (${placeholders}) ORDER BY created DESC, id DESC`,
+            ...rooms.map((rm) => rm.id),
+          );
+          for (const m of msgRows) {
+            if (!lastMap.has(m.room)) lastMap.set(m.room, m.body);
+          }
+        }
+        const list: ChatRoom[] = rooms.map((room) =>
+          roomView(
+            room,
+            me,
+            directory,
+            accountIds,
+            counts.get(room.id) ?? 0,
+            lastMap.get(room.id) ?? "",
+          ),
+        );
+        return NextResponse.json(
+          { rooms: list },
+          { headers: { "Cache-Control": "private, no-store" } },
+        );
+      });
+    }
     return await transaction(async (q: Query) => {
       const [row] = await q(
         "SELECT a.* FROM accounts a JOIN sessions s ON s.account=a.id WHERE s.token=? AND s.expiry>?",

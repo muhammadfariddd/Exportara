@@ -47,7 +47,13 @@ CREATE TABLE IF NOT EXISTS chatbot_usage(
 `;
 type Row = Record<string, string>;
 export type Query = (sql: string, ...params: string[]) => Promise<Row[]>;
-async function initialize() {
+
+interface Store {
+  tx: <T>(fn: (q: Query) => Promise<T>) => Promise<T>;
+  ro: <T>(fn: (q: Query) => Promise<T>) => Promise<T>;
+}
+
+async function initialize(): Promise<Store> {
   const url =
     process.env.DATABASE_URL ||
     process.env.POSTGRES_URL ||
@@ -62,29 +68,43 @@ async function initialize() {
       ssl: isLocal || disableSsl ? undefined : { rejectUnauthorized: false },
     });
     await pool.query(schema);
-    return async function run<T>(fn: (q: Query) => Promise<T>) {
-      const client = await pool.connect();
-      try {
-        await client.query("BEGIN");
-        // Serialize workspace operations across app instances for this small shared dataset.
-        await client.query("SELECT pg_advisory_xact_lock(2871521)");
-        const result = await fn(async (sql, ...args) => {
-          let i = 0;
-          return (
-            await client.query(
-              sql.replace(/\?/g, () => "$" + ++i),
-              args,
-            )
-          ).rows;
-        });
-        await client.query("COMMIT");
-        return result;
-      } catch (e) {
-        await client.query("ROLLBACK");
-        throw e;
-      } finally {
-        client.release();
-      }
+    const directQuery: Query = async (sql, ...args) => {
+      let i = 0;
+      return (
+        await pool.query(
+          sql.replace(/\?/g, () => "$" + ++i),
+          args,
+        )
+      ).rows;
+    };
+    return {
+      // Lock-free read path: eliminates BEGIN / pg_advisory_xact_lock / COMMIT
+      // round-trips and allows parallel SELECT queries on Neon Postgres.
+      ro: (fn) => fn(directQuery),
+      tx: async <T>(fn: (q: Query) => Promise<T>) => {
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          // Serialize mutating workspace operations across app instances.
+          await client.query("SELECT pg_advisory_xact_lock(2871521)");
+          const result = await fn(async (sql, ...args) => {
+            let i = 0;
+            return (
+              await client.query(
+                sql.replace(/\?/g, () => "$" + ++i),
+                args,
+              )
+            ).rows;
+          });
+          await client.query("COMMIT");
+          return result;
+        } catch (e) {
+          await client.query("ROLLBACK");
+          throw e;
+        } finally {
+          client.release();
+        }
+      },
     };
   }
   const { DatabaseSync } = await import("node:sqlite");
@@ -96,34 +116,49 @@ async function initialize() {
   const db = new DatabaseSync(join(folder, "workspace.sqlite"));
   db.exec("PRAGMA busy_timeout=5000; PRAGMA journal_mode=WAL;" + schema);
   let queue = Promise.resolve();
-  return function run<T>(fn: (q: Query) => Promise<T>) {
-    const task = queue.then(async () => {
-      db.exec("BEGIN IMMEDIATE");
-      try {
-        const result = await fn(
-          async (sql, ...args) => db.prepare(sql).all(...args) as Row[],
-        );
-        db.exec("COMMIT");
-        return result;
-      } catch (e) {
-        db.exec("ROLLBACK");
-        throw e;
-      }
-    });
-    queue = task.then(
-      () => {},
-      () => {},
-    );
-    return task;
+  const sqliteQuery: Query = async (sql, ...args) =>
+    db.prepare(sql).all(...args) as Row[];
+  return {
+    ro: <T>(fn: (q: Query) => Promise<T>) => {
+      const task = queue.then(() => fn(sqliteQuery));
+      queue = task.then(
+        () => {},
+        () => {},
+      );
+      return task;
+    },
+    tx: <T>(fn: (q: Query) => Promise<T>) => {
+      const task = queue.then(async () => {
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          const result = await fn(sqliteQuery);
+          db.exec("COMMIT");
+          return result;
+        } catch (e) {
+          db.exec("ROLLBACK");
+          throw e;
+        }
+      });
+      queue = task.then(
+        () => {},
+        () => {},
+      );
+      return task;
+    },
   };
 }
 const shared = globalThis as typeof globalThis & {
   exportStore?: ReturnType<typeof initialize>;
 };
-export async function transaction<T>(fn: (q: Query) => Promise<T>) {
-  const run = await (shared.exportStore ??= initialize().catch((e) => {
+async function getStore(): Promise<Store> {
+  return (shared.exportStore ??= initialize().catch((e) => {
     shared.exportStore = undefined;
     throw e;
   }));
-  return run(fn);
+}
+export async function transaction<T>(fn: (q: Query) => Promise<T>) {
+  return (await getStore()).tx(fn);
+}
+export async function readOnly<T>(fn: (q: Query) => Promise<T>) {
+  return (await getStore()).ro(fn);
 }

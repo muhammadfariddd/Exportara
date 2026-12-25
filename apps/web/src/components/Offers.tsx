@@ -1,5 +1,5 @@
 "use client";
-import { ArrowRight, Inbox, Package } from "lucide-react";
+import { ArrowRight, Inbox, MessagesSquare, Package } from "lucide-react";
 import Documents from "./Documents";
 import { State } from "@/model";
 import { EmptyState } from "./ui/States";
@@ -24,12 +24,14 @@ export default function Offers({
   state,
   samples,
   reply,
+  consult,
   busy,
   en,
 }: {
   state: State;
   samples: boolean;
   reply: (d: object) => void;
+  consult: (id: string) => void;
   busy: boolean;
   en: boolean;
 }) {
@@ -169,12 +171,23 @@ export default function Offers({
                 </div>
               </details>
 
-              {!isBuyer && o.status === "Revision requested" && (
-                <a className="btn" href="/dashboard/pembeli">
-                  {en ? "Send revised proposal" : "Ajukan penawaran revisi"}{" "}
-                  <ArrowRight />
-                </a>
-              )}
+              <div className="cta-row">
+                <button
+                  type="button"
+                  className="btn ghost"
+                  disabled={busy}
+                  onClick={() => consult(isBuyer ? o.seller : o.buyer)}
+                >
+                  <MessagesSquare aria-hidden="true" />
+                  {en ? "Open consultation" : "Buka konsultasi"}
+                </button>
+                {!isBuyer && o.status === "Revision requested" && (
+                  <a className="btn" href="/dashboard/pembeli">
+                    {en ? "Send revised proposal" : "Ajukan penawaran revisi"}{" "}
+                    <ArrowRight />
+                  </a>
+                )}
+              </div>
             </div>
 
             {isBuyer && ["Sent", "Reviewed"].includes(o.status) && (

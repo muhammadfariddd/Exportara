@@ -180,6 +180,52 @@
   transform: translateX(-3px);
 }
 
+.authSectorBadge {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: -6px 0 16px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--yellow-soft);
+  border: 1px solid var(--yellow-border);
+  font-size: 12.5px;
+  color: var(--navy);
+}
+
+.authSectorBadge button {
+  width: 36px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--navy);
+}
+
+.authSectorBadge button:hover {
+  background: color-mix(in srgb, var(--navy) 10%, transparent);
+}
+
+.authSectorBadge button svg {
+  width: 14px;
+  height: 14px;
+}
+
+.authSpin {
+  width: 14px;
+  height: 14px;
+  animation: authSpinAnim 0.8s linear infinite;
+}
+
+@keyframes authSpinAnim {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Primary role buttons on initial view */
 .authRoles {
   display: grid;
@@ -429,5 +475,16 @@ html.dark .authSubmit:not(:disabled):hover {
 @media (max-width: 440px) {
   .authQuickActions {
     grid-template-columns: 1fr;
+  }
+  .authSectorBadge button {
+    width: 44px;
+    height: 44px;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .authSpin {
+    animation: none;
   }
 }

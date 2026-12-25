@@ -41,8 +41,8 @@ a svg {
   flex-shrink: 0;
 }
 :focus-visible {
-  outline: 3px solid currentColor;
-  outline-offset: 3px;
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
 }
 .btn {
   border-radius: 99px;
