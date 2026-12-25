@@ -1,5 +1,6 @@
 "use client";
 import { useState, useEffect, useRef } from "react";
+import dynamic from "next/dynamic";
 import {
   ArrowUpRight,
   ArrowRight,
@@ -16,9 +17,10 @@ import { sectors, english } from "@/model";
 import { exportSteps } from "@/exportSteps";
 import ExportGallery from "@/components/ExportGallery";
 import LandingGlass from "@/components/LandingGlass";
-import LandingChatbot from "@/components/LandingChatbot";
 import "./landing-glass.css";
 import "./landing-chat.css";
+
+const LandingChatbot = dynamic(() => import("@/components/LandingChatbot"));
 
 const stages = ["coffee", "batik", "ceramics"];
 const desktop = "(min-width:901px) and (min-height:630px)";
@@ -271,9 +273,12 @@ export default function Home() {
           <img
             className="scene"
             src="/images/landing/hero.webp"
+            srcSet="/images/landing/hero-800.webp 800w, /images/landing/hero-1200.webp 1200w, /images/landing/hero.webp 1586w"
+            sizes="(max-width: 900px) 100vw, 85vw"
             width={1586}
             height={992}
             fetchPriority="high"
+            decoding="async"
             alt={t(
               "Batik, kopi, rempah, anyaman dan minyak perawatan",
               "Batik, coffee, spices, a woven basket and body oil",

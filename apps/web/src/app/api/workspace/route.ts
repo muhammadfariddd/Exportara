@@ -9,8 +9,9 @@ import {
 } from "node:crypto";
 import { promisify } from "node:util";
 import { z } from "zod";
-import { readOnly, transaction, Query } from "@/server/db";
+import { transaction, Query } from "@/server/db";
 import { references } from "@/server/references";
+import { readWorkspaceState } from "@/server/workspaceState";
 import { sample } from "@/server/demo";
 import { questions, sectors, Account, Role, Proposal } from "@/model";
 
@@ -112,65 +113,10 @@ async function handle(r: NextRequest) {
       maxAge: 86400 * 7,
     };
     if (!post) {
-      return await readOnly(async (q: Query) => {
-        const [row] = await q(
-          "SELECT a.* FROM accounts a JOIN sessions s ON s.account=a.id WHERE s.token=? AND s.expiry>?",
-          key,
-          now,
-        );
-        if (!row) throw new Problem("Masuk kembali / Please sign in", 401);
-        const me = account(row);
-        const isDemo = row.scope !== "live";
-        const demoSector = isDemo
-          ? sectors.find((s) => row.scope.endsWith("-" + s.id))?.id
-          : undefined;
-        const [rows, offerRows, reviewRows] = await Promise.all([
-          q(
-            "SELECT id,name,role,updated,profile FROM accounts WHERE scope=? AND profile IS NOT NULL",
-            row.scope,
-          ),
-          q(
-            "SELECT payload FROM offers WHERE seller=? OR buyer=?",
-            me.id,
-            me.id,
-          ),
-          q(
-            "SELECT supplier, COUNT(*) AS n, AVG(rating) AS avg FROM reviews GROUP BY supplier",
-          ),
-        ]);
-        const members = rows.map(account);
-        for (const item of members)
-          if (item.id !== me.id && item.profile) item.profile.checks = [];
-        let referenceError = false;
-        try {
-          members.push(...references(isDemo));
-        } catch (e) {
-          console.error(e);
-          referenceError = true;
-        }
-        const offers: Proposal[] = offerRows
-          .map((x) => JSON.parse(x.payload))
-          .sort((a, b) => b.created.localeCompare(a.created));
-        const memberIds = new Set(members.map((m) => m.id));
-        const ratings = reviewRows
-          .filter((x) => memberIds.has(x.supplier))
-          .map((x) => ({
-            id: x.supplier,
-            count: Number(x.n),
-            average: Math.round(Number(x.avg) * 10) / 10,
-          }));
-        return NextResponse.json(
-          {
-            me,
-            referenceError,
-            demo: isDemo,
-            demoSector,
-            members,
-            offers,
-            ratings,
-          },
-          { headers: { "Cache-Control": "private, no-store" } },
-        );
+      const state = await readWorkspaceState(r.cookies.get("session")?.value);
+      if (!state) throw new Problem("Masuk kembali / Please sign in", 401);
+      return NextResponse.json(state, {
+        headers: { "Cache-Control": "private, no-store" },
       });
     }
     return await transaction(async (q: Query) => {

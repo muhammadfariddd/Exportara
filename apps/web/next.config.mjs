@@ -45,6 +45,8 @@ export default {
   outputFileTracingRoot: resolve(import.meta.dirname, "../.."),
   outputFileTracingIncludes: {
     "/api/**": ["../../data/seed/buyers/profiles.csv"],
+    "/dashboard/**": ["../../data/seed/buyers/profiles.csv"],
+    "/buyer/**": ["../../data/seed/buyers/profiles.csv"],
   },
   async headers() {
     // HSTS is intentionally omitted: these headers are served over whatever

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import "@fontsource-variable/plus-jakarta-sans";
-import "@fontsource-variable/newsreader/standard.css";
 import "@/styles/tokens.css";
 import "@/styles/site.css";
 import "@/styles/workspace.css";

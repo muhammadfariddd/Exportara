@@ -43,7 +43,7 @@ export default function LandingGlass() {
   useEffect(() => {
     if (!intro) return;
     const stop = () => setIntro(false);
-    const timer = setTimeout(stop, 2900);
+    const timer = setTimeout(stop, 1380);
     window.addEventListener("keydown", stop);
     window.addEventListener("pointerdown", stop);
     window.addEventListener("wheel", stop, { passive: true });

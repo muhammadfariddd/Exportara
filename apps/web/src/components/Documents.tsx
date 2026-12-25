@@ -120,7 +120,9 @@ export default function Documents({
             </h2>
           </div>
           <div className="doc-sheet-meta">
-            <span>Date: {(offer?.created || new Date().toISOString()).slice(0, 10)}</span>
+            <span suppressHydrationWarning>
+              Date: {(offer?.created || new Date().toISOString()).slice(0, 10)}
+            </span>
             {offer && <span>Ref: #{offer.id.slice(0, 8)}</span>}
           </div>
         </div>

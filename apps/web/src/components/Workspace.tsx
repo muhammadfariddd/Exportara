@@ -8,6 +8,7 @@ import {
   useRef,
   useState,
 } from "react";
+import dynamic from "next/dynamic";
 import {
   ArrowRight,
   ArrowLeftRight,
@@ -42,15 +43,16 @@ import {
 } from "@/model";
 import ThemeToggle from "./ui/ThemeToggle";
 import { useDocumentTitle } from "./ui/useDocumentTitle";
-import Matches from "./Matches";
 import Profile from "./Profile";
-import Documents from "./Documents";
-import Offers from "./Offers";
-import Markets from "./Markets";
-import Consultations from "./Consultations";
 import UmkmSummary from "./UmkmSummary";
 import BuyerSummary from "./BuyerSummary";
-import LandingChatbot from "./LandingChatbot";
+
+const Matches = dynamic(() => import("./Matches"));
+const Documents = dynamic(() => import("./Documents"));
+const Offers = dynamic(() => import("./Offers"));
+const Markets = dynamic(() => import("./Markets"));
+const Consultations = dynamic(() => import("./Consultations"));
+const LandingChatbot = dynamic(() => import("./LandingChatbot"));
 
 interface NavItem {
   id: string;
@@ -164,17 +166,27 @@ function initialsFrom(name?: string) {
   );
 }
 
-export default function Workspace({ role, tab }: { role: Role; tab: string }) {
+export default function Workspace({
+  role,
+  tab,
+  initialState,
+}: {
+  role: Role;
+  tab: string;
+  initialState?: State;
+}) {
   const isBuyer = role === "buyer",
     base = destination(role);
   const [activeTab, setActiveTab] = useState(tab);
   const [queryString, setQueryString] = useState("");
   const [en, setEn] = useState(isBuyer);
-  const [state, setState] = useState<State>(),
+  const [state, setState] = useState<State | undefined>(initialState),
     [busy, setBusy] = useState(false),
     [switchingDemo, setSwitchingDemo] = useState(false),
     [error, setError] = useState(""),
     [profileOpen, setProfileOpen] = useState(false);
+
+  const skipInitialFetch = useRef(Boolean(initialState));
 
   const profileMenuRef = useRef<HTMLDivElement>(null);
   const topNavRef = useRef<HTMLElement>(null);
@@ -343,7 +355,11 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
         if (alive) setError((e as Error).message);
       }
     }
-    load();
+    if (skipInitialFetch.current) {
+      skipInitialFetch.current = false;
+    } else {
+      load();
+    }
     const timer =
       index === 3 || index === 0
         ? setInterval(() => {
@@ -355,6 +371,18 @@ export default function Workspace({ role, tab }: { role: Role; tab: string }) {
       clearInterval(timer);
     };
   }, [index, loadWorkspace]);
+
+  // Warm up secondary tab chunks during browser idle time so client tab switches stay 0ms
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      void import("./Matches");
+      void import("./Offers");
+      void import("./Documents");
+      void import("./Markets");
+      void import("./Consultations");
+    }, 1600);
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const attention = state
     ? state.offers.filter((o) => o.status !== "Declined").length
